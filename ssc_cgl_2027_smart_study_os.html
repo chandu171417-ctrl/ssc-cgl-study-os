@@ -1,0 +1,3426 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SSC CGL 2027 Smart Study OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; overscroll-behavior-y: none; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop / Tablet Collapsible Sidebar -->
+  <aside id="sidebar" class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shrink-0 sticky top-0 h-screen z-30 transition-all duration-200">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          OS
+        </div>
+        <div>
+          <h1 class="font-bold text-sm tracking-tight leading-tight">SSC CGL 2027</h1>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Smart Study OS • v1.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3 space-y-1" id="desktop-nav">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+      <div class="bg-slate-100 dark:bg-slate-800/80 rounded-xl p-3 text-xs">
+        <div class="flex justify-between text-slate-500 dark:text-slate-400 mb-1">
+          <span>Level: <strong class="text-slate-800 dark:text-slate-200">Intermediate</strong></span>
+          <span>5d/wk</span>
+        </div>
+        <div class="flex justify-between text-slate-500 dark:text-slate-400">
+          <span>Daily Target:</span>
+          <strong class="text-brand-600 dark:text-brand-400" id="sidebar-daily-cap">360 mins (6h)</strong>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleTheme()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <span id="theme-icon-desktop">🌙</span> <span id="theme-label-desktop">Dark</span>
+        </button>
+        <button onclick="openSettingsModal()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center transition" title="Settings & Backup">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+    <!-- Mobile & Tablet Top Header -->
+    <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 md:hidden">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          OS
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">SSC CGL 2027</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400" id="mobile-header-subtitle">Smart Study OS</p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3">
+        <h2 id="desktop-page-title" class="text-lg font-bold tracking-tight">Master Dashboard</h2>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">Intermediate Track</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Cloud Sync Status Pill -->
+        <button onclick="openSettingsModal()" id="header-sync-pill" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold flex items-center gap-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Cloud Sync & Backup">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="header-sync-text" class="hidden sm:inline">Local Cache</span>
+        </button>
+        <!-- Quick Timer Pill -->
+        <button onclick="navigate('timer')" id="header-timer-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span id="header-timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="header-timer-text">00:00</span>
+        </button>
+        <button onclick="toggleTheme()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" aria-label="Toggle Theme">
+          <span id="theme-icon-mobile">🌙</span>
+        </button>
+        <button onclick="openSettingsModal()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" aria-label="Settings">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Running Timer Mini-Bar (Visible when timer is active & not on Timer view) -->
+    <div id="sticky-timer-bar" class="hidden bg-brand-600 text-white px-4 py-2.5 flex items-center justify-between gap-3 shadow-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-ping shrink-0"></span>
+        <div class="truncate text-xs sm:text-sm">
+          <span class="font-bold" id="sticky-timer-clock">00:00</span>
+          <span class="opacity-85 mx-1.5">•</span>
+          <span id="sticky-timer-label" class="font-medium">Focus Session</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTimerPlayPause()" id="sticky-timer-toggle" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold">Pause</button>
+        <button onclick="logActiveTimerSession()" class="px-3 py-1 rounded-lg bg-white text-brand-700 hover:bg-brand-50 text-xs font-bold">Log</button>
+      </div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <main id="app-view" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+      <!-- Rendered dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-around">
+    <button onclick="navigate('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <span class="text-lg leading-none mb-1">🏠</span>
+      <span>Home</span>
+    </button>
+    <button onclick="navigate('subjects')" data-nav="subjects" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <span class="text-lg leading-none mb-1">📚</span>
+      <span>Subjects</span>
+    </button>
+    <button onclick="navigate('planner')" data-nav="planner" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <span class="text-lg leading-none mb-1">✅</span>
+      <span>Planner</span>
+    </button>
+    <button onclick="navigate('timer')" data-nav="timer" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <span class="text-lg leading-none mb-1">⏱️</span>
+      <span>Timer</span>
+    </button>
+    <button onclick="navigate('more')" data-nav="more" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <span class="text-lg leading-none mb-1">📊</span>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-base">Modal Title</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">✕</button>
+      </div>
+      <div id="modal-content" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+<!-- Firebase Cloud Persistence & Auth Module (Phase 7) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    signInAnonymously,
+    signInWithCustomToken,
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    collection,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  window.FB_SDK = {
+    initializeApp,
+    getAuth,
+    signInAnonymously,
+    signInWithCustomToken,
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    collection,
+    onSnapshot
+  };
+
+  if (typeof window.initCloudSyncEngine === 'function') {
+    window.initCloudSyncEngine();
+  }
+</script>
+
+<script>
+/**
+ * SSC CGL 2027 SMART STUDY OS — PHASE 7 ENGINE
+ * Adds Firebase Auth + Cloud Firestore real-time synchronization across
+ * private user collections (/artifacts/{appId}/users/{userId}/{collection}),
+ * offline resilience, conflict-safe timestamps, and JSON backup/restore.
+ */
+
+const STORAGE_KEY = 'ssc_cgl_2027_smart_study_os_v1';
+const CUSTOM_FB_CONFIG_KEY = 'ssc_cgl_2027_custom_firebase_config';
+
+const SUBJECT_META = {
+  english: {
+    id: 'english',
+    name: 'English',
+    short: 'ENG',
+    icon: '📖',
+    barClass: 'bg-sky-600',
+    badgeClass: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+  },
+  reasoning: {
+    id: 'reasoning',
+    name: 'Reasoning',
+    short: 'RSN',
+    icon: '🧩',
+    barClass: 'bg-purple-600',
+    badgeClass: 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
+  },
+  maths: {
+    id: 'maths',
+    name: 'Mathematics',
+    short: 'MTH',
+    icon: '📐',
+    barClass: 'bg-indigo-600',
+    badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+  },
+  ga: {
+    id: 'ga',
+    name: 'General Awareness',
+    short: 'GA',
+    icon: '🌍',
+    barClass: 'bg-emerald-600',
+    badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+  }
+};
+
+const TOPIC_STATUSES = ['Not Started', 'Learning', 'Completed', 'Needs Revision'];
+
+const WEEKLY_BLUEPRINT = [
+  { name: 'Monday', short: 'Mon', isMandatory: true, focus: 'New concepts + Foundational practice (360m)' },
+  { name: 'Tuesday', short: 'Tue', isMandatory: true, focus: 'New concepts + Question drilling (360m)' },
+  { name: 'Wednesday', short: 'Wed', isMandatory: true, focus: 'New concepts + TCS PYQ mastery (360m)' },
+  { name: 'Thursday', short: 'Thu', isMandatory: true, focus: 'Advanced Tier-2 problems + Weak-topic repair (360m)' },
+  { name: 'Friday', short: 'Fri', isMandatory: true, focus: 'Weekly Sectional/Full Test + Spaced Revision (360m)' },
+  { name: 'Saturday', short: 'Sat', isMandatory: false, focus: 'Protected Rest Day / Optional Light Catch-up' },
+  { name: 'Sunday', short: 'Sun', isMandatory: false, focus: 'Protected Rest Day / Next-Week Strategy Review' }
+];
+
+const OFFICIAL_SYLLABUS_SEED = {
+  english: [
+    { title: 'Grammar Foundations', tierTag: 'Tier 1 & 2', topics: ['Parts of Speech & Nouns/Pronouns', 'Subject-Verb Agreement', 'Tenses & Conditional Sentences', 'Active & Passive Voice', 'Direct & Indirect Narration', 'Prepositions & Conjunctions'] },
+    { title: 'Vocabulary & Word Power', tierTag: 'High Weightage', topics: ['Synonyms & Antonyms (PYQ)', 'One-Word Substitution', 'Spelling Correction Rules', 'Homonyms & Confusing Words'] },
+    { title: 'Reading Comprehension', tierTag: 'Tier 2 Crucial', topics: ['Inference & Main Idea Passages', 'Tone & Theme Identification', 'Editorial & Economy Passages'] },
+    { title: 'Error Spotting', tierTag: 'Core Practice', topics: ['Grammar Rule Error Spotting', 'Preposition & Article Traps', 'Mixed TCS PYQ Error Sets'] },
+    { title: 'Sentence Improvement', tierTag: 'Core Practice', topics: ['Phrase Replacement & Modifiers', 'Parallelism & Tense Consistency'] },
+    { title: 'Cloze Test', tierTag: 'Tier 1 & 2', topics: ['Contextual Vocabulary Cloze', 'Grammar & Connector Cloze'] },
+    { title: 'Para Jumbles (PQRS)', tierTag: 'Tier 2 Crucial', topics: ['Opening-Closing Pair Elimination', 'Pronoun & Chronology Links'] },
+    { title: 'Idioms & Phrases', tierTag: 'High Yield', topics: ['Blackbook / TCS Idioms Set 1', 'Phrasal Verbs in Context'] },
+    { title: 'Previous-Year Questions', tierTag: 'PYQ Bank', topics: ['SSC CGL Tier-1 Shift PYQs', 'SSC CGL Tier-2 Mains PYQs'] },
+    { title: 'Consolidation & Revision', tierTag: 'Revision', topics: ['Grammar Rules Flash Revision', 'Vocab & Idioms Rapid Recall'] }
+  ],
+  reasoning: [
+    { title: 'Analogy & Classification', tierTag: 'Tier 1 Core', topics: ['Semantic & Word Analogy', 'Number Set Analogy', 'Letter Cluster Odd-One-Out'] },
+    { title: 'Number & Letter Series', tierTag: 'High Yield', topics: ['Missing & Wrong Number Series', 'Alphabet & Repeated Letter Series'] },
+    { title: 'Coding-Decoding', tierTag: 'Tier 1 & 2', topics: ['Letter Shift & Opposite Pairs', 'Symbol & Substitution Coding'] },
+    { title: 'Blood Relations', tierTag: 'Tier 1 & 2', topics: ['Pointing & Family Tree Puzzles', 'Coded Blood Relations'] },
+    { title: 'Direction & Distance', tierTag: 'Tier 1 Core', topics: ['Pythagoras & Shadow Problems', 'Coded Direction Sense'] },
+    { title: 'Syllogism & Statements', tierTag: 'Tier 2 Crucial', topics: ['Either-Or & Possibility Cases', 'Statement, Assumptions & Conclusions'] },
+    { title: 'Venn Diagrams', tierTag: 'Tier 1 Core', topics: ['Logical Venn Relations', 'Data-Based Venn Interpretation'] },
+    { title: 'Seating Arrangements & Puzzles', tierTag: 'Tier 2 Heavy', topics: ['Linear & Circular Seating', 'Floor, Box & Comparison Puzzles'] },
+    { title: 'Non-Verbal Reasoning', tierTag: 'Visual', topics: ['Mirror & Water Images', 'Paper Folding & Cutting', 'Figure Series & Embedded Figures'] },
+    { title: 'Clocks, Calendar & Dice', tierTag: 'Misc Core', topics: ['Open & Closed Dice Rules', 'Calendar Odd Days & Clock Angles'] },
+    { title: 'Previous-Year Questions', tierTag: 'PYQ Bank', topics: ['25-Question Timed Reasoning Sets', 'Tier-2 Statement & Puzzle PYQs'] },
+    { title: 'Consolidation & Revision', tierTag: 'Revision', topics: ['Number Series Pattern Log', 'Non-Verbal & Puzzle Speed Drill'] }
+  ],
+  maths: [
+    { title: 'Number System', tierTag: 'Tier 1 & 2', topics: ['Divisibility & Remainder Theorem', 'Unit Digit, Factors & HCF/LCM'] },
+    { title: 'Simplification & Surds', tierTag: 'Speed Core', topics: ['VBODMAS & Fractions', 'Surds, Indices & Square Roots'] },
+    { title: 'Percentage', tierTag: 'Arithmetic Base', topics: ['Fraction-to-Percentage Mastery', 'Successive Change & Population/Election'] },
+    { title: 'Ratio & Proportion', tierTag: 'Arithmetic Base', topics: ['Ratio Balancing & Partnership', 'Mixture & Alligation Concepts'] },
+    { title: 'Average & Ages', tierTag: 'Tier 1 & 2', topics: ['Weighted Average & Deviation Method', 'Age-Based Linear Equations'] },
+    { title: 'Profit, Loss & Discount', tierTag: 'High Weightage', topics: ['CP, SP, MP & Successive Discounts', 'Dishonest Dealer & Faulty Weights'] },
+    { title: 'Simple & Compound Interest', tierTag: 'High Weightage', topics: ['SI/CI Difference & Tree Method', 'Installments in SI & CI'] },
+    { title: 'Time & Work', tierTag: 'Tier 1 & 2', topics: ['Efficiency, Alternate Days & MDH', 'Pipes & Cisterns'] },
+    { title: 'Speed, Time & Distance', tierTag: 'Tier 1 & 2', topics: ['Relative Speed, Trains & Boats', 'Circular Track & Races'] },
+    { title: 'Algebra', tierTag: 'Advance Maths', topics: ['Algebraic Identities & Value Putting', 'Quadratic Equations & Maxima/Minima'] },
+    { title: 'Geometry', tierTag: 'Tier 2 Heavy', topics: ['Lines, Angles & Triangle Congruence/Similarity', 'Circles, Chords & Tangents'] },
+    { title: 'Mensuration (2D & 3D)', tierTag: 'Tier 2 Heavy', topics: ['2D Polygons, Circles & Sectors', '3D Prism, Pyramid, Cylinder, Cone & Sphere'] },
+    { title: 'Trigonometry & Heights', tierTag: 'Advance Maths', topics: ['Trigonometric Ratios & Identities', 'Heights & Distances (Angles of Elevation)'] },
+    { title: 'Data Interpretation & Stats', tierTag: 'Tier 1 & 2', topics: ['Tables, Bar, Pie & Line Graphs', 'Mean, Median, Mode & Standard Deviation'] },
+    { title: 'Calculation & PYQ Drills', tierTag: 'PYQ Bank', topics: ['Daily 15-Min Vedic Calculation Drill', 'TCS Arithmetic & Advance PYQs'] }
+  ],
+  ga: [
+    { title: 'History', tierTag: 'Core GK', topics: ['Indus Valley, Vedic & Buddhism/Jainism', 'Delhi Sultanate & Mughal Empire', '1857 Revolt & Gandhian National Movement'] },
+    { title: 'Geography', tierTag: 'Core GK', topics: ['Physiography, Himalayas & Rivers of India', 'Monsoon, Soils, National Parks & Minerals', 'Solar System & World Physical Geography'] },
+    { title: 'Indian Polity', tierTag: 'High Yield', topics: ['Preamble, Fundamental Rights & DPSP', 'President, Parliament & Judiciary', 'Constitutional Amendments & Panchayati Raj'] },
+    { title: 'Economics', tierTag: 'Core GK', topics: ['National Income, GDP & Five-Year Plans', 'RBI Monetary Policy, Banking & Inflation', 'Union Budget & Government Schemes'] },
+    { title: 'Physics', tierTag: 'General Science', topics: ['Units, Motion, Work & Gravitation', 'Optics, Sound, Electricity & Magnetism'] },
+    { title: 'Chemistry', tierTag: 'General Science', topics: ['Atomic Structure, Periodic Table & Bonding', 'Acids, Bases, Salts & Everyday Chemistry'] },
+    { title: 'Biology', tierTag: 'High Yield Sci', topics: ['Cell Biology, Tissues & Human Systems', 'Vitamins, Diseases, Nutrition & Plant Kingdom'] },
+    { title: 'Static GK', tierTag: 'TCS Favourite', topics: ['Classical Dances, Festivals & Folk Arts', 'Books/Authors, Awards, Sports & Census 2011'] },
+    { title: 'Current Affairs', tierTag: 'Dynamic', topics: ['National & International Appointments/Summits', 'Sports Tournaments, Indices & Defence Exercises'] },
+    { title: 'TCS PYQs & Revision', tierTag: 'PYQ Bank', topics: ['SSC CGL General Awareness Shift PYQs', 'One-Liner Static & Polity Rapid Revision'] }
+  ]
+};
+
+function buildDefaultChaptersForSubject(subId) {
+  const seedList = OFFICIAL_SYLLABUS_SEED[subId] || [];
+  return seedList.map((ch, cIdx) => ({
+    id: `${subId}_ch_${cIdx + 1}`,
+    title: ch.title,
+    tierTag: ch.tierTag || 'Tier 1 & 2',
+    notes: '',
+    subtopics: ch.topics.map((tTitle, tIdx) => ({
+      id: `${subId}_ch_${cIdx + 1}_t_${tIdx + 1}`,
+      title: tTitle,
+      status: 'Not Started',
+      notes: ''
+    }))
+  }));
+}
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addDaysISO(baseISO, days) {
+  const [y, m, d] = baseISO.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function getMondayOfWeekISO(refISO) {
+  const [y, m, d] = refISO.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const day = dt.getDay(); // 0=Sun, 1=Mon...
+  const diff = day === 0 ? -6 : 1 - day;
+  dt.setDate(dt.getDate() + diff);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function formatReadableDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function createInitialState() {
+  const subjects = {};
+  Object.keys(SUBJECT_META).forEach(subId => {
+    subjects[subId] = {
+      id: subId,
+      name: SUBJECT_META[subId].name,
+      chapters: buildDefaultChaptersForSubject(subId)
+    };
+  });
+
+  return {
+    version: 7,
+    updatedAt: 0,
+    theme: 'light',
+    config: {
+      examGoal: 'SSC CGL 2027',
+      prepLevel: 'Intermediate',
+      dailyTargetMinutes: 360,
+      weeklyStudyDays: 5,
+      targetExamDate: ''
+    },
+    subjects,
+    tasks: [],
+    studyLogs: [],
+    revisions: [],
+    mockTests: [],
+    mistakes: []
+  };
+}
+
+function loadState() {
+  const base = createInitialState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+
+    const merged = {
+      ...base,
+      ...parsed,
+      version: 7,
+      updatedAt: Number(parsed.updatedAt) || 0,
+      config: {
+        ...base.config,
+        ...(parsed.config || {})
+      },
+      subjects: { ...base.subjects },
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+      studyLogs: Array.isArray(parsed.studyLogs) ? parsed.studyLogs : [],
+      revisions: Array.isArray(parsed.revisions) ? parsed.revisions : [],
+      mockTests: Array.isArray(parsed.mockTests) ? parsed.mockTests : [],
+      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+    };
+
+    Object.keys(SUBJECT_META).forEach(subId => {
+      if (parsed.subjects?.[subId]?.chapters && Array.isArray(parsed.subjects[subId].chapters)) {
+        merged.subjects[subId] = {
+          ...base.subjects[subId],
+          ...parsed.subjects[subId],
+          chapters: parsed.subjects[subId].chapters.map((ch, idx) => ({
+            id: ch.id || `${subId}_ch_${idx + 1}`,
+            title: ch.title || `Chapter ${idx + 1}`,
+            tierTag: ch.tierTag || 'Tier 1 & 2',
+            notes: ch.notes || '',
+            subtopics: Array.isArray(ch.subtopics) && ch.subtopics.length > 0
+              ? ch.subtopics.map((st, sIdx) => ({
+                  id: st.id || `${ch.id}_t_${sIdx + 1}`,
+                  title: st.title || `Topic ${sIdx + 1}`,
+                  status: TOPIC_STATUSES.includes(st.status) ? st.status : (st.completed ? 'Completed' : 'Not Started'),
+                  notes: st.notes || ''
+                }))
+              : [{ id: `${ch.id}_t_1`, title: ch.title, status: ch.completed ? 'Completed' : 'Not Started', notes: '' }]
+          }))
+        };
+      }
+    });
+
+    return merged;
+  } catch (e) {
+    console.warn('Failed to parse saved state, loading fresh defaults:', e);
+    return base;
+  }
+}
+
+let state = loadState();
+let currentView = 'dashboard';
+let selectedSubjectTab = 'maths';
+let selectedPlannerDate = getTodayISO();
+let plannerStatusFilter = 'All';
+let openTaskNotes = {};
+
+let subjectUIState = {
+  searchQuery: '',
+  statusFilter: 'All',
+  expandedChapters: {}
+};
+
+let revisionUIState = {
+  activeTab: 'due',
+  subjectFilter: 'all'
+};
+
+let mockUIState = {
+  activeTab: 'overview',
+  mistakeSubjectFilter: 'all',
+  mistakeStatusFilter: 'All'
+};
+
+let timerState = {
+  mode: 'countdown',
+  running: false,
+  subjectId: 'maths',
+  taskId: '',
+  targetMinutes: 45,
+  elapsedSeconds: 0,
+  breakSeconds: 0,
+  intervalId: null
+};
+// ... existing code ... -->
+function applyTheme() {
+  const html = document.documentElement;
+  const isDark = state.theme === 'dark';
+  html.classList.toggle('dark', isDark);
+  html.classList.toggle('light', !isDark);
+  const icon = isDark ? '☀️' : '🌙';
+  const label = isDark ? 'Light' : 'Dark';
+  const dIcon = document.getElementById('theme-icon-desktop');
+  const dLabel = document.getElementById('theme-label-desktop');
+  const mIcon = document.getElementById('theme-icon-mobile');
+  if (dIcon) dIcon.textContent = icon;
+  if (dLabel) dLabel.textContent = label;
+  if (mIcon) mIcon.textContent = icon;
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const colors = {
+    success: 'bg-emerald-600 text-white',
+    warning: 'bg-amber-600 text-white',
+    error: 'bg-rose-600 text-white',
+    info: 'bg-slate-900 text-white dark:bg-brand-600'
+  };
+  const el = document.createElement('div');
+  el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-bold transition-all ${colors[type] || colors.info}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 250);
+  }, 3200);
+}
+
+function openModal(title, htmlContent) {
+  const backdrop = document.getElementById('modal-backdrop');
+  const titleEl = document.getElementById('modal-title');
+  const contentEl = document.getElementById('modal-content');
+  if (!backdrop || !titleEl || !contentEl) return;
+  titleEl.textContent = title;
+  contentEl.innerHTML = htmlContent;
+  backdrop.classList.remove('hidden');
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modal-backdrop');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
+/* ============================================================================
+   1B. PERSISTENCE & FIREBASE CLOUD SYNCHRONISATION ENGINE (PHASE 7)
+   ============================================================================ */
+let cloudSync = {
+  configured: false,
+  status: 'local', // 'local' | 'connecting' | 'synced' | 'offline' | 'error'
+  user: null,
+  db: null,
+  auth: null,
+  appId: typeof __app_id !== 'undefined' ? __app_id : 'ssc-cgl-2027-smart-study-os',
+  lastSyncedAt: null,
+  unsubscribers: [],
+  debounceTimer: null,
+  applyingRemote: false
+};
+
+function updateSyncIndicatorUI() {
+  const dot = document.getElementById('header-sync-dot');
+  const text = document.getElementById('header-sync-text');
+  if (!dot || !text) return;
+
+  if (!cloudSync.configured) {
+    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+    text.textContent = 'Local Cache';
+    return;
+  }
+
+  if (cloudSync.status === 'synced') {
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+    text.textContent = 'Cloud Synced';
+  } else if (cloudSync.status === 'connecting') {
+    dot.className = 'w-2 h-2 rounded-full bg-brand-500 animate-pulse';
+    text.textContent = 'Syncing...';
+  } else if (cloudSync.status === 'offline') {
+    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+    text.textContent = 'Offline Queue';
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+    text.textContent = 'Sync Error';
+  }
+}
+
+function saveState(skipCloudPush = false) {
+  state.updatedAt = Date.now();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('LocalStorage write failed:', e);
+  }
+
+  if (!skipCloudPush && cloudSync.configured && cloudSync.user && cloudSync.db && !cloudSync.applyingRemote) {
+    clearTimeout(cloudSync.debounceTimer);
+    cloudSync.debounceTimer = setTimeout(() => {
+      pushAllCollectionsToCloud(true);
+    }, 900);
+  }
+}
+
+function getResolvedFirebaseConfig() {
+  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+    try {
+      return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+    } catch (e) {
+      console.warn('Invalid __firebase_config:', e);
+    }
+  }
+  const customRaw = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+  if (customRaw) {
+    try {
+      return JSON.parse(customRaw);
+    } catch (e) {
+      console.warn('Invalid custom Firebase config in localStorage:', e);
+    }
+  }
+  return null;
+}
+
+function getUserCollectionDocRef(collectionName, docId = 'all') {
+  const { doc } = window.FB_SDK;
+  return doc(cloudSync.db, 'artifacts', cloudSync.appId, 'users', cloudSync.user.uid, collectionName, docId);
+}
+
+async function pushAllCollectionsToCloud(silent = false) {
+  if (!cloudSync.configured || !cloudSync.user || !cloudSync.db) {
+    if (!silent) showToast('Configure Firebase credentials first to sync to cloud.', 'warning');
+    return;
+  }
+  if (!navigator.onLine) {
+    cloudSync.status = 'offline';
+    updateSyncIndicatorUI();
+    return;
+  }
+
+  const { setDoc } = window.FB_SDK;
+  const stamp = state.updatedAt || Date.now();
+  cloudSync.status = 'connecting';
+  updateSyncIndicatorUI();
+
+  try {
+    const a = getAnalytics();
+    await Promise.all([
+      setDoc(getUserCollectionDocRef('profile', 'main'), { config: state.config, theme: state.theme, updatedAt: stamp }, { merge: true }),
+      ...Object.keys(SUBJECT_META).map(subId =>
+        setDoc(getUserCollectionDocRef('subjects', subId), { subject: state.subjects[subId], updatedAt: stamp }, { merge: true })
+      ),
+      setDoc(getUserCollectionDocRef('tasks', 'all'), { items: state.tasks, updatedAt: stamp }, { merge: true }),
+      setDoc(getUserCollectionDocRef('study_sessions', 'all'), { items: state.studyLogs, updatedAt: stamp }, { merge: true }),
+      setDoc(getUserCollectionDocRef('revisions', 'all'), { items: state.revisions, updatedAt: stamp }, { merge: true }),
+      setDoc(getUserCollectionDocRef('mock_tests', 'all'), { items: state.mockTests, updatedAt: stamp }, { merge: true }),
+      setDoc(getUserCollectionDocRef('mistake_notebook', 'all'), { items: state.mistakes, updatedAt: stamp }, { merge: true }),
+      setDoc(getUserCollectionDocRef('weekly_reports', 'latest'), {
+        weeklyActualMinutes: a.weeklyActualMinutes,
+        overallSyllabusPct: a.overallSyllabusPct,
+        streak: a.streak,
+        updatedAt: stamp
+      }, { merge: true })
+    ]);
+
+    cloudSync.status = 'synced';
+    cloudSync.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    updateSyncIndicatorUI();
+    if (!silent) {
+      showToast('All study data synced across devices!', 'success');
+      if (!document.getElementById('modal-backdrop')?.classList.contains('hidden')) openSettingsModal();
+    }
+  } catch (err) {
+    console.error('Cloud push failed:', err);
+    cloudSync.status = navigator.onLine ? 'error' : 'offline';
+    updateSyncIndicatorUI();
+    if (!silent) showToast('Cloud sync failed. Local progress remains safe.', 'error');
+  }
+}
+
+function attachRealtimeCloudListeners() {
+  cloudSync.unsubscribers.forEach(unsub => unsub());
+  cloudSync.unsubscribers = [];
+  if (!cloudSync.user || !cloudSync.db) return;
+
+  const { onSnapshot } = window.FB_SDK;
+  const applyRemoteUpdate = (mutator) => {
+    cloudSync.applyingRemote = true;
+    try {
+      mutator();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyTheme();
+      renderCurrentView();
+    } finally {
+      cloudSync.applyingRemote = false;
+    }
+    cloudSync.status = 'synced';
+    cloudSync.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    updateSyncIndicatorUI();
+  };
+
+  // Profile & Config listener
+  cloudSync.unsubscribers.push(onSnapshot(getUserCollectionDocRef('profile', 'main'), snap => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if ((data.updatedAt || 0) > (state.updatedAt || 0)) {
+      applyRemoteUpdate(() => {
+        if (data.config) state.config = { ...state.config, ...data.config };
+        if (data.theme) state.theme = data.theme;
+        state.updatedAt = data.updatedAt;
+      });
+    }
+  }));
+
+  // Subject modules listener
+  Object.keys(SUBJECT_META).forEach(subId => {
+    cloudSync.unsubscribers.push(onSnapshot(getUserCollectionDocRef('subjects', subId), snap => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      if ((data.updatedAt || 0) > (state.updatedAt || 0) && data.subject) {
+        applyRemoteUpdate(() => {
+          state.subjects[subId] = data.subject;
+          state.updatedAt = data.updatedAt;
+        });
+      }
+    }));
+  });
+
+  // Array collections listeners
+  const arrayCollections = [
+    ['tasks', 'tasks'],
+    ['study_sessions', 'studyLogs'],
+    ['revisions', 'revisions'],
+    ['mock_tests', 'mockTests'],
+    ['mistake_notebook', 'mistakes']
+  ];
+
+  arrayCollections.forEach(([colName, stateKey]) => {
+    cloudSync.unsubscribers.push(onSnapshot(getUserCollectionDocRef(colName, 'all'), snap => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      if ((data.updatedAt || 0) > (state.updatedAt || 0) && Array.isArray(data.items)) {
+        applyRemoteUpdate(() => {
+          state[stateKey] = data.items;
+          state.updatedAt = data.updatedAt;
+        });
+      }
+    }));
+  });
+}
+
+window.initCloudSyncEngine = async function () {
+  if (!window.FB_SDK) return;
+  const fbConfig = getResolvedFirebaseConfig();
+  if (!fbConfig || !fbConfig.apiKey) {
+    cloudSync.configured = false;
+    cloudSync.status = 'local';
+    updateSyncIndicatorUI();
+    return;
+  }
+
+  try {
+    const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore } = window.FB_SDK;
+    const app = initializeApp(fbConfig);
+    cloudSync.auth = getAuth(app);
+    cloudSync.db = getFirestore(app);
+    cloudSync.configured = true;
+    cloudSync.status = 'connecting';
+    updateSyncIndicatorUI();
+
+    onAuthStateChanged(cloudSync.auth, async (user) => {
+      cloudSync.user = user;
+      if (user) {
+        attachRealtimeCloudListeners();
+        await pushAllCollectionsToCloud(true);
+      } else {
+        cloudSync.status = 'offline';
+        updateSyncIndicatorUI();
+      }
+    });
+
+    if (!cloudSync.auth.currentUser) {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(cloudSync.auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(cloudSync.auth);
+      }
+    }
+  } catch (err) {
+    console.error('Firebase initialization failed:', err);
+    cloudSync.configured = false;
+    cloudSync.status = 'error';
+    updateSyncIndicatorUI();
+  }
+};
+
+async function handleCloudGoogleAuth() {
+  if (!cloudSync.auth || !window.FB_SDK) return;
+  try {
+    const { GoogleAuthProvider, signInWithPopup } = window.FB_SDK;
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(cloudSync.auth, provider);
+    showToast('Signed in with Google! Cross-device sync active.', 'success');
+    openSettingsModal();
+  } catch (err) {
+    showToast(`Google sign-in failed: ${err.message}`, 'error');
+  }
+}
+
+async function handleCloudEmailAuth(e, mode) {
+  e.preventDefault();
+  if (!cloudSync.auth || !window.FB_SDK) return;
+  const email = document.getElementById('cloud-auth-email')?.value.trim();
+  const pass = document.getElementById('cloud-auth-pass')?.value;
+  if (!email || !pass) return;
+  try {
+    const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.FB_SDK;
+    if (mode === 'signup') {
+      await createUserWithEmailAndPassword(cloudSync.auth, email, pass);
+      showToast('Account created & synced!', 'success');
+    } else {
+      await signInWithEmailAndPassword(cloudSync.auth, email, pass);
+      showToast('Signed in! Syncing study data...', 'success');
+    }
+    openSettingsModal();
+  } catch (err) {
+    showToast(`Authentication error: ${err.message}`, 'error');
+  }
+}
+
+async function handleCloudSignOut() {
+  if (!cloudSync.auth || !window.FB_SDK) return;
+  try {
+    await window.FB_SDK.signOut(cloudSync.auth);
+    showToast('Signed out of cloud account.', 'info');
+    openSettingsModal();
+  } catch (err) {
+    showToast(`Sign out failed: ${err.message}`, 'error');
+  }
+}
+
+function saveCustomFirebaseConfig(e) {
+  e.preventDefault();
+  const raw = document.getElementById('custom-fb-json')?.value.trim();
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
+    localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+    showToast('Firebase config saved! Connecting...', 'success');
+    window.initCloudSyncEngine();
+    openSettingsModal();
+  } catch (err) {
+    showToast('Invalid Firebase JSON config.', 'error');
+  }
+}
+
+function clearCustomFirebaseConfig() {
+  localStorage.removeItem(CUSTOM_FB_CONFIG_KEY);
+  cloudSync.configured = false;
+  cloudSync.status = 'local';
+  updateSyncIndicatorUI();
+  showToast('Disconnected custom Firebase config.', 'info');
+  openSettingsModal();
+}
+
+window.addEventListener('online', () => {
+  if (cloudSync.configured && cloudSync.user) pushAllCollectionsToCloud(true);
+});
+window.addEventListener('offline', () => {
+  if (cloudSync.configured) {
+    cloudSync.status = 'offline';
+    updateSyncIndicatorUI();
+  }
+});
+
+/* ============================================================================
+   2. ANALYTICS, SUBJECT HELPERS & INTELLIGENT WORKLOAD BALANCER
+   ============================================================================ */
+function getChapterStats(ch) {
+  const subs = ch.subtopics || [];
+  const total = subs.length;
+  const completed = subs.filter(s => s.status === 'Completed').length;
+  const learning = subs.filter(s => s.status === 'Learning').length;
+  const needsRevision = subs.filter(s => s.status === 'Needs Revision').length;
+  const notStarted = subs.filter(s => s.status === 'Not Started').length;
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  return { total, completed, learning, needsRevision, notStarted, pct };
+}
+
+function getAnalytics() {
+  const today = getTodayISO();
+  const monday = getMondayOfWeekISO(today);
+  const weekDates = Array.from({ length: 7 }, (_, i) => addDaysISO(monday, i));
+
+  let daysRemaining = null;
+  if (state.config.targetExamDate) {
+    const [ey, em, ed] = state.config.targetExamDate.split('-').map(Number);
+    const [ty, tm, td] = today.split('-').map(Number);
+    const diff = Math.ceil((new Date(ey, em - 1, ed) - new Date(ty, tm - 1, td)) / (1000 * 60 * 60 * 24));
+    daysRemaining = Math.max(0, diff);
+  }
+
+  const todaysTasks = state.tasks.filter(t => t.date === today);
+  const plannedMinutesToday = todaysTasks.filter(t => t.status !== 'Skipped').reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+  const actualMinutesToday = state.studyLogs.filter(l => l.date === today).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+  const weeklyActualMinutes = state.studyLogs.filter(l => weekDates.includes(l.date)).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+
+  let totalSubtopics = 0;
+  let completedSubtopics = 0;
+  let totalChapters = 0;
+  let totalCompletedChapters = 0;
+  const subjectStats = {};
+
+  Object.keys(SUBJECT_META).forEach(subId => {
+    const chapters = state.subjects[subId]?.chapters || [];
+    let subTotal = 0;
+    let subCompleted = 0;
+    let subLearning = 0;
+    let subNeedsRev = 0;
+    let subNotStarted = 0;
+
+    chapters.forEach(ch => {
+      totalChapters++;
+      const cs = getChapterStats(ch);
+      if (cs.total > 0 && cs.completed === cs.total) totalCompletedChapters++;
+      subTotal += cs.total;
+      subCompleted += cs.completed;
+      subLearning += cs.learning;
+      subNeedsRev += cs.needsRevision;
+      subNotStarted += cs.notStarted;
+    });
+
+    totalSubtopics += subTotal;
+    completedSubtopics += subCompleted;
+
+    const subLogs = state.studyLogs.filter(l => l.subjectId === subId);
+    const qs = subLogs.reduce((s, l) => s + (Number(l.questions) || 0), 0);
+    const corr = subLogs.reduce((s, l) => s + (Number(l.correct) || 0), 0);
+
+    subjectStats[subId] = {
+      total: subTotal,
+      completed: subCompleted,
+      learning: subLearning,
+      needsRevision: subNeedsRev,
+      notStarted: subNotStarted,
+      pct: subTotal > 0 ? Math.round((subCompleted / subTotal) * 100) : 0,
+      accuracy: qs > 0 ? Math.round((corr / qs) * 100) : null
+    };
+  });
+
+  const overallSyllabusPct = totalSubtopics > 0 ? Math.round((completedSubtopics / totalSubtopics) * 100) : 0;
+
+  let weakestSubjectId = 'maths';
+  let lowestPct = 101;
+  Object.keys(SUBJECT_META).forEach(id => {
+    if (subjectStats[id].pct < lowestPct) {
+      lowestPct = subjectStats[id].pct;
+      weakestSubjectId = id;
+    }
+  });
+
+  // Study streak calculation
+  let streak = 0;
+  let cursor = today;
+  while (true) {
+    const mins = state.studyLogs.filter(l => l.date === cursor).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+    if (mins > 0) {
+      streak++;
+      cursor = addDaysISO(cursor, -1);
+    } else if (cursor === today) {
+      cursor = addDaysISO(cursor, -1);
+    } else {
+      break;
+    }
+  }
+
+  const dueRevisions = state.revisions.filter(r => !r.completed && r.dueDate === today);
+  const overdueRevisions = state.revisions.filter(r => !r.completed && r.dueDate < today);
+
+  return {
+    today,
+    weekDates,
+    daysRemaining,
+    todaysTasks,
+    plannedMinutesToday,
+    actualMinutesToday,
+    weeklyActualMinutes,
+    totalSubtopics,
+    completedSubtopics,
+    totalChapters,
+    totalCompletedChapters,
+    overallSyllabusPct,
+    subjectStats,
+    weakestSubjectId,
+    streak,
+    dueRevisions,
+    overdueRevisions
+  };
+}
+
+function setSubtopicStatus(subId, chapterId, topicId, newStatus) {
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  const st = ch?.subtopics.find(t => t.id === topicId);
+  if (!st) return;
+
+  st.status = newStatus;
+  if (newStatus === 'Completed') {
+    scheduleSpacedRevisionsForTopic(subId, ch, st);
+  } else if (newStatus === 'Needs Revision') {
+    flagTopicForImmediateRevision(subId, ch, st);
+  }
+  saveState();
+  renderCurrentView();
+}
+
+function openAddChapterModal(subId) {
+  openModal(`Add Chapter to ${SUBJECT_META[subId].name}`, `
+    <form onsubmit="submitAddChapter(event, '${subId}')" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold mb-1">Chapter Name</label>
+        <input type="text" id="new-ch-title" required placeholder="e.g., Coordinate Geometry" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Initial Topic / Subtopic</label>
+        <input type="text" id="new-ch-topic" required placeholder="e.g., Distance & Slope Formula" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Create Chapter</button>
+    </form>
+  `);
+}
+
+function submitAddChapter(e, subId) {
+  e.preventDefault();
+  const title = document.getElementById('new-ch-title').value.trim();
+  const topic = document.getElementById('new-ch-topic').value.trim();
+  if (!title) return;
+  const chId = `${subId}_ch_custom_${Date.now()}`;
+  state.subjects[subId].chapters.push({
+    id: chId,
+    title,
+    tierTag: 'Custom',
+    notes: '',
+    subtopics: [{ id: `${chId}_t_1`, title: topic || title, status: 'Not Started', notes: '' }]
+  });
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast(`Added "${title}" to ${SUBJECT_META[subId].name}!`, 'success');
+}
+
+function openEditChapterModal(subId, chapterId) {
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  if (!ch) return;
+  openModal(`Chapter Notes: ${ch.title}`, `
+    <form onsubmit="submitEditChapterNotes(event, '${subId}', '${chapterId}')" class="space-y-3">
+      <textarea id="edit-ch-notes" rows="4" placeholder="Add key formulas, grammar traps, or PYQ observations..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">${ch.notes || ''}</textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Save Notes</button>
+    </form>
+  `);
+}
+
+function submitEditChapterNotes(e, subId, chapterId) {
+  e.preventDefault();
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  if (ch) ch.notes = document.getElementById('edit-ch-notes').value.trim();
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast('Chapter notes saved!', 'success');
+}
+
+function openAddSubtopicModal(subId, chapterId) {
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  if (!ch) return;
+  openModal(`Add Topic to ${ch.title}`, `
+    <form onsubmit="submitAddSubtopic(event, '${subId}', '${chapterId}')" class="space-y-3">
+      <input type="text" id="new-subtopic-title" required placeholder="e.g., Cyclic Quadrilateral Theorems" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Add Topic</button>
+    </form>
+  `);
+}
+
+function submitAddSubtopic(e, subId, chapterId) {
+  e.preventDefault();
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  const title = document.getElementById('new-subtopic-title').value.trim();
+  if (!ch || !title) return;
+  ch.subtopics.push({
+    id: `${chapterId}_t_${Date.now()}`,
+    title,
+    status: 'Not Started',
+    notes: ''
+  });
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast(`Added topic "${title}"!`, 'success');
+}
+
+function scheduleSubtopicInPlanner(subId, chapterId, topicId) {
+  const ch = state.subjects[subId]?.chapters.find(c => c.id === chapterId);
+  const st = ch?.subtopics.find(t => t.id === topicId);
+  if (!ch || !st) return;
+
+  const targetDate = getTodayISO();
+  const existingMins = state.tasks.filter(t => t.date === targetDate && t.status !== 'Skipped').reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+  const duration = Math.min(45, Math.max(15, state.config.dailyTargetMinutes - existingMins));
+
+  if (existingMins + duration > state.config.dailyTargetMinutes) {
+    showToast('Today is already at the 360-minute limit! Open Planner to rebalance.', 'warning');
+    return;
+  }
+
+  state.tasks.push({
+    id: `task_${Date.now()}`,
+    date: targetDate,
+    subjectId: subId,
+    chapterId: ch.id,
+    topicId: st.id,
+    chapterTitle: ch.title,
+    topic: st.title,
+    objective: `Study concept and solve 20 SSC CGL practice questions`,
+    questionTarget: 20,
+    plannedMinutes: duration,
+    actualMinutes: 0,
+    questionsSolved: 0,
+    priority: 'High',
+    status: 'Not Started',
+    notes: ''
+  });
+  saveState();
+  showToast(`Scheduled "${st.title}" (${duration}m) in Today's Planner!`, 'success');
+}
+
+function computeAdaptiveWorkloadProfile(dateISO) {
+  const [y, m, d] = dateISO.split('-').map(Number);
+  const dayOfWeek = new Date(y, m - 1, d).getDay(); // 0=Sun, 6=Sat
+  const isRestDay = dayOfWeek === 0 || dayOfWeek === 6;
+
+  const dayTasks = state.tasks.filter(t => t.date === dateISO && t.status !== 'Skipped');
+  const plannedMins = dayTasks.reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+  const actualMins = state.studyLogs.filter(l => l.date === dateISO).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+  const remainingMins = Math.max(0, plannedMins - actualMins);
+  const cap = state.config.dailyTargetMinutes || 360;
+
+  let workloadStatus = 'Balanced';
+  let workloadBadgeClass = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
+  if (plannedMins > cap) {
+    workloadStatus = 'Overloaded';
+    workloadBadgeClass = 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300';
+  } else if (plannedMins < cap * 0.75 && !isRestDay) {
+    workloadStatus = 'Underutilised';
+    workloadBadgeClass = 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300';
+  }
+
+  const missedBacklog = state.tasks.filter(t => t.date < dateISO && (t.status === 'Not Started' || t.status === 'In Progress' || t.status === 'Partially Completed'));
+  const a = getAnalytics();
+  const calibrationReason = isRestDay
+    ? 'Protected Rest Day (5-day mandatory week active)'
+    : `Weakest Subject Priority: ${SUBJECT_META[a.weakestSubjectId]?.name} • Daily Cap: ${cap}m`;
+
+  return {
+    isRestDay,
+    plannedMins,
+    actualMins,
+    remainingMins,
+    workloadStatus,
+    workloadBadgeClass,
+    missedBacklog,
+    calibrationReason
+  };
+}
+
+function generateDailyPlan(dateISO) {
+  const profile = computeAdaptiveWorkloadProfile(dateISO);
+  if (profile.isRestDay) {
+    showToast('Saturday & Sunday are protected rest days in your 5-day mandatory cycle.', 'warning');
+    return;
+  }
+
+  // Remove existing unstarted auto-tasks for that day before generating fresh balanced 360m plan
+  state.tasks = state.tasks.filter(t => !(t.date === dateISO && t.status === 'Not Started'));
+
+  const a = getAnalytics();
+  const allocations = {
+    maths: 90,
+    reasoning: 75,
+    english: 75,
+    ga: 60
+  };
+
+  // Boost weakest subject by +15m and trim strongest if needed while strictly preserving 300m subject + 60m revision = 360m
+  if (a.weakestSubjectId !== 'maths' && allocations[a.weakestSubjectId]) {
+    allocations[a.weakestSubjectId] += 15;
+    allocations.maths -= 15;
+  }
+
+  const existingMins = state.tasks.filter(t => t.date === dateISO && t.status !== 'Skipped').reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+  let remainingBudget = Math.max(0, (state.config.dailyTargetMinutes || 360) - existingMins);
+
+  Object.entries(allocations).forEach(([subId, targetMins]) => {
+    const alloc = Math.min(targetMins, remainingBudget);
+    if (alloc <= 0) return;
+
+    const chapters = state.subjects[subId]?.chapters || [];
+    let chosenCh = null;
+    let chosenTopic = null;
+
+    // Prioritize Needs Revision -> Learning -> Not Started
+    for (const statusPref of ['Needs Revision', 'Learning', 'Not Started']) {
+      for (const ch of chapters) {
+        const found = ch.subtopics.find(st => st.status === statusPref);
+        if (found) {
+          chosenCh = ch;
+          chosenTopic = found;
+          break;
+        }
+      }
+      if (chosenTopic) break;
+    }
+
+    if (!chosenTopic && chapters[0]?.subtopics[0]) {
+      chosenCh = chapters[0];
+      chosenTopic = chapters[0].subtopics[0];
+    }
+
+    if (chosenCh && chosenTopic) {
+      const qTarget = subId === 'ga' ? 25 : 20;
+      state.tasks.push({
+        id: `task_${subId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: dateISO,
+        subjectId: subId,
+        chapterId: chosenCh.id,
+        topicId: chosenTopic.id,
+        chapterTitle: chosenCh.title,
+        topic: chosenTopic.title,
+        objective: `Master concept & solve ${qTarget} SSC CGL PYQ/practice questions`,
+        questionTarget: qTarget,
+        plannedMinutes: alloc,
+        actualMinutes: 0,
+        questionsSolved: 0,
+        priority: subId === a.weakestSubjectId ? 'High' : 'Normal',
+        status: 'Not Started',
+        notes: ''
+      });
+      remainingBudget -= alloc;
+    }
+  });
+
+  // Allocate remaining 60m to Spaced Revision & Sectional Testing
+  if (remainingBudget > 0) {
+    const dueRev = state.revisions.find(r => !r.completed && r.dueDate <= dateISO);
+    state.tasks.push({
+      id: `task_rev_${Date.now()}`,
+      date: dateISO,
+      subjectId: dueRev ? dueRev.subjectId : a.weakestSubjectId,
+      chapterId: dueRev?.chapterId || '',
+      topicId: dueRev?.topicId || '',
+      chapterTitle: dueRev ? 'Spaced Revision & Test' : 'Sectional Speed Drill',
+      topic: dueRev ? dueRev.chapterTitle : `${SUBJECT_META[a.weakestSubjectId]?.name} Timed Mini-Mock`,
+      objective: 'Active recall revision + timed 25-question sectional drill',
+      questionTarget: 25,
+      plannedMinutes: remainingBudget,
+      actualMinutes: 0,
+      questionsSolved: 0,
+      priority: 'High',
+      status: 'Not Started',
+      notes: ''
+    });
+  }
+
+  saveState();
+  renderCurrentView();
+  showToast(`Generated balanced ${state.config.dailyTargetMinutes}-minute plan for ${formatReadableDate(dateISO)}!`, 'success');
+}
+
+function triageMissedBacklog(refDateISO) {
+  const missed = state.tasks.filter(t => t.date < refDateISO && (t.status === 'Not Started' || t.status === 'In Progress' || t.status === 'Partially Completed'));
+  if (missed.length === 0) return;
+
+  // Find next 5 mandatory weekdays (Mon-Fri)
+  const mandatoryDays = [];
+  let cursor = refDateISO;
+  while (mandatoryDays.length < 5) {
+    const [y, m, d] = cursor.split('-').map(Number);
+    const dow = new Date(y, m - 1, d).getDay();
+    if (dow !== 0 && dow !== 6) mandatoryDays.push(cursor);
+    cursor = addDaysISO(cursor, 1);
+  }
+
+  let dayIdx = 0;
+  missed.forEach(task => {
+    const remMins = Math.max(15, (Number(task.plannedMinutes) || 45) - (Number(task.actualMinutes) || 0));
+    const targetDay = mandatoryDays[dayIdx % mandatoryDays.length];
+    dayIdx++;
+
+    const usedOnDay = state.tasks.filter(t => t.date === targetDay && t.status !== 'Skipped').reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+    const available = Math.max(0, (state.config.dailyTargetMinutes || 360) - usedOnDay);
+
+    if (available >= 15) {
+      task.date = targetDay;
+      task.plannedMinutes = Math.min(remMins, available, 45);
+      task.status = 'Not Started';
+    } else {
+      task.status = 'Skipped';
+    }
+  });
+
+  saveState();
+  renderCurrentView();
+  showToast('Smart backlog triage complete — split & balanced across mandatory study days!', 'success');
+}
+
+function normalizeOverloadedDay(dateISO) {
+  const cap = state.config.dailyTargetMinutes || 360;
+  const dayTasks = state.tasks.filter(t => t.date === dateISO && t.status !== 'Skipped');
+  let total = dayTasks.reduce((s, t) => s + (Number(t.plannedMinutes) || 0), 0);
+
+  for (let i = dayTasks.length - 1; i >= 0 && total > cap; i--) {
+    const t = dayTasks[i];
+    if (t.status === 'Completed') continue;
+    const excess = total - cap;
+    if (t.plannedMinutes > excess + 15) {
+      t.plannedMinutes -= excess;
+      total = cap;
+    } else {
+      total -= t.plannedMinutes;
+      t.date = addDaysISO(dateISO, 1);
+    }
+  }
+  saveState();
+  renderCurrentView();
+  showToast(`Workload capped at ${cap} minutes!`, 'success');
+}
+
+function completeTask(taskId, overrideMins = null, overrideQs = null, fromTimer = false) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+
+  const minsDone = overrideMins !== null ? Number(overrideMins) : (Number(task.actualMinutes) || Number(task.plannedMinutes) || 45);
+  const qsDone = overrideQs !== null ? Number(overrideQs) : (Number(task.questionTarget) || 20);
+
+  task.status = 'Completed';
+  task.actualMinutes = minsDone;
+  task.questionsSolved = qsDone;
+
+  if (!fromTimer) {
+    state.studyLogs.push({
+      id: `log_task_${Date.now()}`,
+      date: task.date || getTodayISO(),
+      subjectId: task.subjectId,
+      taskId: task.id,
+      minutes: minsDone,
+      questions: qsDone,
+      correct: Math.round(qsDone * 0.8),
+      note: `Completed: ${task.chapterTitle} — ${task.topic}`
+    });
+  }
+
+  // Update linked syllabus subtopic & schedule Day 1/3/7/15/30 spaced revisions
+  if (task.subjectId && task.chapterId && task.topicId) {
+    const ch = state.subjects[task.subjectId]?.chapters.find(c => c.id === task.chapterId);
+    const st = ch?.subtopics.find(s => s.id === task.topicId);
+    if (ch && st && st.status !== 'Completed') {
+      st.status = 'Completed';
+      scheduleSpacedRevisionsForTopic(task.subjectId, ch, st, true);
+    }
+  }
+
+  saveState();
+  renderCurrentView();
+  showToast(`Completed "${task.topic}" (+${minsDone}m logged & spaced revisions scheduled)!`, 'success');
+}
+
+function openPartialTaskModal(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  openModal('Log Partial Progress', `
+    <form onsubmit="submitPartialTask(event, '${taskId}')" class="space-y-3">
+      <div class="text-xs font-bold">${task.chapterTitle}: ${task.topic}</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Minutes Completed</label>
+          <input type="number" id="part-mins" min="5" max="${task.plannedMinutes}" value="${Math.max(10, Math.floor(task.plannedMinutes / 2))}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Questions Solved</label>
+          <input type="number" id="part-qs" min="0" max="${task.questionTarget}" value="${Math.floor(task.questionTarget / 2)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        </div>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Save Partial Progress</button>
+    </form>
+  `);
+}
+
+function submitPartialTask(e, taskId) {
+  e.preventDefault();
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  const mins = Number(document.getElementById('part-mins').value) || 0;
+  const qs = Number(document.getElementById('part-qs').value) || 0;
+  task.actualMinutes = (Number(task.actualMinutes) || 0) + mins;
+  task.questionsSolved = (Number(task.questionsSolved) || 0) + qs;
+  task.status = 'Partially Completed';
+
+  state.studyLogs.push({
+    id: `log_part_${Date.now()}`,
+    date: task.date || getTodayISO(),
+    subjectId: task.subjectId,
+    taskId: task.id,
+    minutes: mins,
+    questions: qs,
+    correct: Math.round(qs * 0.75),
+    note: `Partial: ${task.topic}`
+  });
+
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast(`Recorded ${mins}m partial progress!`, 'info');
+}
+
+function rescheduleTaskWorkload(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  let nextDate = addDaysISO(task.date, 1);
+  while (true) {
+    const [y, m, d] = nextDate.split('-').map(Number);
+    const dow = new Date(y, m - 1, d).getDay();
+    if (dow !== 0 && dow !== 6) break;
+    nextDate = addDaysISO(nextDate, 1);
+  }
+  task.date = nextDate;
+  task.status = 'Not Started';
+  saveState();
+  renderCurrentView();
+  showToast(`Rescheduled "${task.topic}" to ${formatReadableDate(nextDate)}.`, 'info');
+}
+
+function skipTask(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.status = 'Skipped';
+  saveState();
+  renderCurrentView();
+  showToast('Task marked as skipped.', 'info');
+}
+
+function toggleTaskNote(taskId) {
+  openTaskNotes[taskId] = !openTaskNotes[taskId];
+  renderCurrentView();
+}
+
+function updateTaskNote(taskId, value) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.notes = value;
+  saveState();
+}
+
+function openAddTaskModal(dateISO) {
+  openModal('Add Custom Daily Task', `
+    <form onsubmit="submitCustomTask(event, '${dateISO}')" class="space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Subject</label>
+          <select id="ct-sub" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+            ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Duration (mins)</label>
+          <input type="number" id="ct-mins" min="10" max="180" value="45" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Chapter</label>
+        <input type="text" id="ct-ch" required placeholder="e.g., Percentage" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Specific Topic</label>
+        <input type="text" id="ct-topic" required placeholder="e.g., Successive Percentage Change" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Question Target</label>
+        <input type="number" id="ct-qs" min="0" max="200" value="25" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Add Task to Planner</button>
+    </form>
+  `);
+}
+
+function submitCustomTask(e, dateISO) {
+  e.preventDefault();
+  const subId = document.getElementById('ct-sub').value;
+  const mins = Math.max(10, Number(document.getElementById('ct-mins').value) || 45);
+  const chTitle = document.getElementById('ct-ch').value.trim();
+  const topic = document.getElementById('ct-topic').value.trim();
+  const qs = Math.max(0, Number(document.getElementById('ct-qs').value) || 20);
+
+  state.tasks.push({
+    id: `task_custom_${Date.now()}`,
+    date: dateISO,
+    subjectId: subId,
+    chapterId: '',
+    topicId: '',
+    chapterTitle: chTitle,
+    topic,
+    objective: `Complete ${topic} & solve ${qs} questions`,
+    questionTarget: qs,
+    plannedMinutes: mins,
+    actualMinutes: 0,
+    questionsSolved: 0,
+    priority: 'Normal',
+    status: 'Not Started',
+    notes: ''
+  });
+
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast('Custom task added!', 'success');
+}
+
+function openSettingsModal() {
+  const uid = cloudSync.user?.uid || 'Not connected (Local storage active)';
+  const email = cloudSync.user?.email || (cloudSync.user?.isAnonymous ? 'Anonymous Device Session' : 'None');
+  const isCustomConfigSet = Boolean(localStorage.getItem(CUSTOM_FB_CONFIG_KEY));
+
+  openModal('Cloud Sync, Settings & Backup', `
+    <div class="space-y-4">
+      <!-- Cross-Device Cloud Sync Status Card -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold">☁️ Cross-Device Cloud Sync (Firebase)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+            cloudSync.status === 'synced' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'
+          }">
+            ${cloudSync.configured ? cloudSync.status.toUpperCase() : 'LOCAL FALLBACK'}
+          </span>
+        </div>
+
+        <div class="text-[11px] text-slate-500 space-y-1">
+          <div>Account: <strong class="text-slate-700 dark:text-slate-200">${email}</strong></div>
+          <div class="break-all">User ID: <code class="text-[10px] bg-slate-200/70 dark:bg-slate-900 px-1.5 py-0.5 rounded">${uid}</code></div>
+          ${cloudSync.lastSyncedAt ? `<div>Last Synced: <strong>${cloudSync.lastSyncedAt}</strong></div>` : ''}
+        </div>
+
+        ${cloudSync.configured ? `
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="pushAllCollectionsToCloud()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-bold">↻ Force Sync Now</button>
+            ${cloudSync.user && !cloudSync.user.isAnonymous ? `
+              <button type="button" onclick="handleCloudSignOut()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Sign Out</button>
+            ` : `
+              <button type="button" onclick="handleCloudGoogleAuth()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold">Sign in with Google</button>
+            `}
+          </div>
+
+          ${!cloudSync.user || cloudSync.user.isAnonymous ? `
+            <form onsubmit="handleCloudEmailAuth(event, 'signin')" class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="text-[11px] font-bold">Link Email & Password (to share across Phone & Tablet):</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="email" id="cloud-auth-email" placeholder="Email" required class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-xs border border-slate-200 dark:border-slate-700" />
+                <input type="password" id="cloud-auth-pass" placeholder="Password (6+ chars)" required class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-xs border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-1.5 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-[11px] font-bold">Sign In</button>
+                <button type="button" onclick="handleCloudEmailAuth(event, 'signup')" class="flex-1 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Create Account</button>
+              </div>
+            </form>
+          ` : ''}
+        ` : `
+          <div class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 p-2.5 rounded-xl">
+            No cloud credentials detected in this environment yet. Your progress is automatically saved locally, and you can paste your Firebase Web App JSON config below or use JSON Export/Import between devices.
+          </div>
+        `}
+
+        <details class="text-[11px]">
+          <summary class="cursor-pointer font-bold text-brand-600">⚙️ Configure Firebase Project Credentials</summary>
+          <form onsubmit="saveCustomFirebaseConfig(event)" class="mt-2 space-y-2">
+            <textarea id="custom-fb-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-[11px] font-mono border border-slate-200 dark:border-slate-700"></textarea>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-1.5 rounded-xl bg-brand-600 text-white font-bold">Connect Firebase</button>
+              ${isCustomConfigSet ? `<button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Disconnect</button>` : ''}
+            </div>
+          </form>
+        </details>
+      </div>
+
+      <form onsubmit="saveSettingsForm(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Target SSC CGL 2027 Exam Date</label>
+          <input type="date" id="set-exam-date" value="${state.config.targetExamDate || ''}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Daily Focus Target (mins)</label>
+            <input type="number" min="60" max="600" id="set-daily-mins" value="${state.config.dailyTargetMinutes}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Mandatory Days / Week</label>
+            <input type="number" min="1" max="7" id="set-weekly-days" value="${state.config.weeklyStudyDays}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Save Configuration</button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-xs font-bold">Manual JSON Backup & Restore (Offline Fallback)</div>
+        <div class="flex gap-2">
+          <button onclick="exportBackupJSON()" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">⬇ Export JSON</button>
+          <label class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-center cursor-pointer">
+            ⬆ Import JSON
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="resetAllProgress()" class="w-full py-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/30 text-xs font-bold">Reset to Initial Zero-Progress State</button>
+      </div>
+    </div>
+  `);
+}
+
+function saveSettingsForm(e) {
+  e.preventDefault();
+  state.config.targetExamDate = document.getElementById('set-exam-date').value;
+  state.config.dailyTargetMinutes = Math.max(60, Number(document.getElementById('set-daily-mins').value) || 360);
+  state.config.weeklyStudyDays = Math.min(7, Math.max(1, Number(document.getElementById('set-weekly-days').value) || 5));
+  const capEl = document.getElementById('sidebar-daily-cap');
+  if (capEl) capEl.textContent = `${state.config.dailyTargetMinutes} mins (${(state.config.dailyTargetMinutes / 60).toFixed(1)}h)`;
+  closeModal();
+  saveState();
+  renderCurrentView();
+  showToast('Settings updated!', 'success');
+}
+
+/* ============================================================================
+   5. NAVIGATION & MASTER DASHBOARD
+   ============================================================================ */
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Master Dashboard', icon: '🏠' },
+  { id: 'subjects', label: 'Four Subjects', icon: '📚' },
+  { id: 'planner', label: 'Daily Planner', icon: '✅' },
+  { id: 'timer', label: 'Study Timer', icon: '⏱️' },
+  { id: 'mocks', label: 'Mock & Analytics', icon: '🎯' },
+  { id: 'revision', label: 'Revision Centre', icon: '🔁' },
+  { id: 'calendar', label: 'Weekly Schedule', icon: '📅' },
+  { id: 'reports', label: 'Weekly Reports', icon: '📊' }
+];
+
+function navigate(viewId) {
+  currentView = viewId === 'more' ? 'mocks' : viewId;
+  renderNav();
+  renderCurrentView();
+  updateTimerDOM();
+}
+
+function renderNav() {
+  const deskNav = document.getElementById('desktop-nav');
+  const titleEl = document.getElementById('desktop-page-title');
+  const activeItem = NAV_ITEMS.find(n => n.id === currentView) || NAV_ITEMS[0];
+  if (titleEl) titleEl.textContent = activeItem.label;
+
+  if (deskNav) {
+    deskNav.innerHTML = NAV_ITEMS.map(item => {
+      const active = item.id === currentView;
+      return `
+        <button onclick="navigate('${item.id}')"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
+            active
+              ? 'bg-brand-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+          <span class="text-base">${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+    const nav = btn.getAttribute('data-nav');
+    const isMoreMatch = nav === 'more' && ['mocks', 'revision', 'calendar', 'reports'].includes(currentView);
+    const active = nav === currentView || isMoreMatch;
+    btn.classList.toggle('text-brand-600', active);
+    btn.classList.toggle('dark:text-brand-400', active);
+    btn.classList.toggle('font-bold', active);
+  });
+}
+
+function renderDashboardView() {
+  const a = getAnalytics();
+  const mockInsights = getMockAndDiagnosticInsights();
+  const dailyPct = a.plannedMinutesToday > 0 ? Math.min(100, Math.round((a.actualMinutesToday / a.plannedMinutesToday) * 100)) : 0;
+  const completedToday = a.todaysTasks.filter(t => t.status === 'Completed').length;
+  const pendingToday = a.todaysTasks.filter(t => t.status !== 'Completed' && t.status !== 'Skipped').length;
+  const nextTask = a.todaysTasks.find(t => t.status !== 'Completed' && t.status !== 'Skipped');
+  const dueRevCount = a.dueRevisions.length + a.overdueRevisions.length;
+  const latestMock = mockInsights.sortedMocks[mockInsights.sortedMocks.length - 1];
+
+  return `
+    <!-- Hero Date & Exam Countdown Banner -->
+    <div class="bg-gradient-to-r from-brand-600 to-indigo-700 text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+      <div>
+        <div class="text-xs font-semibold text-brand-100">${formatReadableDate(a.today)}</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">SSC CGL 2027 Command Centre</h2>
+        <p class="text-xs text-brand-100 mt-1">6 Focused Hours/Day • 5 Mandatory Days/Week • Intermediate Track</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-4 py-2.5 text-center">
+          <div class="text-lg font-extrabold">${a.daysRemaining !== null ? `${a.daysRemaining}d` : 'Set Date'}</div>
+          <div class="text-[10px] uppercase tracking-wider text-brand-100">${a.daysRemaining !== null ? 'To Exam' : 'Target Exam'}</div>
+        </div>
+        <button onclick="navigate('planner')" class="px-4 py-3 rounded-2xl bg-white text-brand-700 hover:bg-brand-50 text-xs font-extrabold shadow-sm">
+          Open Planner →
+        </button>
+      </div>
+    </div>
+
+    <!-- Core KPI Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-xs text-slate-500">Today's Focus</div>
+        <div class="text-xl font-extrabold mt-1">${a.actualMinutesToday} <span class="text-xs font-normal text-slate-400">/ ${a.plannedMinutesToday || 360}m</span></div>
+        <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-2 overflow-hidden">
+          <div class="h-full bg-brand-600 rounded-full" style="width:${dailyPct}%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-xs text-slate-500">Daily Tasks</div>
+        <div class="text-xl font-extrabold mt-1">${completedToday} Done <span class="text-xs font-normal text-slate-400">• ${pendingToday} Left</span></div>
+        <div class="text-[11px] text-slate-500 mt-2">${a.todaysTasks.length === 0 ? 'No tasks generated yet' : `${dailyPct}% daily completion`}</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-xs text-slate-500">Overall Syllabus</div>
+        <div class="text-xl font-extrabold mt-1">${a.overallSyllabusPct}%</div>
+        <div class="text-[11px] text-slate-500 mt-2">${a.completedSubtopics} / ${a.totalSubtopics} Topics</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-xs text-slate-500">Weekly Hours & Streak</div>
+        <div class="text-xl font-extrabold mt-1">${(a.weeklyActualMinutes / 60).toFixed(1)}h <span class="text-xs font-normal text-amber-500">🔥 ${a.streak}d</span></div>
+        <div class="text-[11px] text-slate-500 mt-2">Target: 30.0h / week</div>
+      </div>
+    </div>
+
+    <!-- Subject-Wise Progress & Actionable Recommendations -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm">📚 Subject-Wise Syllabus Progress</h3>
+          <span class="text-xs font-semibold text-rose-600">Weakest: ${SUBJECT_META[a.weakestSubjectId]?.name}</span>
+        </div>
+        <div class="space-y-3.5">
+          ${Object.values(SUBJECT_META).map(m => {
+            const st = a.subjectStats[m.id];
+            return `
+              <div onclick="selectedSubjectTab='${m.id}'; navigate('subjects')" class="cursor-pointer group">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="group-hover:text-brand-600 transition">${m.icon} ${m.name}</span>
+                  <span>${st.completed}/${st.total} (${st.pct}%)</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full ${m.barClass} rounded-full transition-all" style="width:${st.pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Next Recommended Task -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <h3 class="font-extrabold text-sm">🎯 Next Recommended Action</h3>
+          ${nextTask ? `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${SUBJECT_META[nextTask.subjectId]?.badgeClass}">${SUBJECT_META[nextTask.subjectId]?.name}</span>
+              <div class="text-xs font-bold">${nextTask.chapterTitle}: ${nextTask.topic}</div>
+              <div class="text-[11px] text-slate-500">${nextTask.plannedMinutes} mins • ${nextTask.questionTarget} Questions</div>
+              <button onclick="startTaskInTimer('${nextTask.id}'); navigate('timer')" class="w-full py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">▶ Start Focus Session</button>
+            </div>
+          ` : `
+            <p class="text-xs text-slate-500">No active tasks queued for today. Generate your balanced 360-minute study plan.</p>
+            <button onclick="generateDailyPlan('${a.today}'); navigate('planner')" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">⚡ Generate Today's 360m Plan</button>
+          `}
+        </div>
+
+        <!-- Spaced Revision Quick Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold">🔁 Spaced Revisions Due</div>
+            <div class="text-xs text-slate-500 mt-0.5">${dueRevCount} topic(s) due for Day 1/3/7/15/30 recall</div>
+          </div>
+          <button onclick="navigate('revision')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Open (${dueRevCount})</button>
+        </div>
+
+        <!-- Mock Test & Mistake Notebook Summary Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold">🎯 Mock Centre & Mistake Log</div>
+            <div class="text-xs text-slate-500 mt-0.5">
+              ${latestMock
+                ? `Latest: <strong>${latestMock.score}/${latestMock.maxScore}</strong> (${latestMock.accuracyPct}% acc) • ${mockInsights.openMistakes.length} open mistakes`
+                : `0 mocks logged • ${mockInsights.openMistakes.length} recorded mistakes`}
+            </div>
+          </div>
+          <button onclick="navigate('mocks')" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 text-xs font-bold shrink-0">Analytics →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCurrentView() {
+  const container = document.getElementById('app-view');
+  if (!container) return;
+  switch (currentView) {
+    case 'subjects':
+      container.innerHTML = renderSubjectsView();
+      break;
+    case 'planner':
+      container.innerHTML = renderPlannerView();
+      break;
+    case 'timer':
+      container.innerHTML = renderTimerView();
+      break;
+    case 'mocks':
+      container.innerHTML = renderMocksView();
+      break;
+    case 'revision':
+      container.innerHTML = renderRevisionView();
+      break;
+    case 'calendar':
+      container.innerHTML = renderCalendarView();
+      break;
+    case 'reports':
+      container.innerHTML = renderReportsView();
+      break;
+    default:
+      container.innerHTML = renderDashboardView();
+  }
+}
+/* ============================================================================
+   3. STUDY TIMER ENGINE WITH BREAK ISOLATION (PHASE 5)
+   ============================================================================ */
+function formatClock(totalSeconds) {
+  const sec = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(sec / 3600);
+  const mins = Math.floor((sec % 3600) / 60);
+  const rem = sec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(rem)}` : `${pad(mins)}:${pad(rem)}`;
+}
+
+function getTimerDisplaySeconds() {
+  if (timerState.mode === 'break') return timerState.breakSeconds;
+  if (timerState.mode === 'stopwatch') return timerState.elapsedSeconds;
+  return Math.max(0, timerState.targetMinutes * 60 - timerState.elapsedSeconds);
+}
+
+function updateTimerDOM() {
+  const display = formatClock(getTimerDisplaySeconds());
+  const headerText = document.getElementById('header-timer-text');
+  const headerDot = document.getElementById('header-timer-dot');
+  const stickyBar = document.getElementById('sticky-timer-bar');
+  const stickyClock = document.getElementById('sticky-timer-clock');
+  const stickyLabel = document.getElementById('sticky-timer-label');
+  const stickyToggle = document.getElementById('sticky-timer-toggle');
+  const mainDisplay = document.getElementById('timer-main-display');
+
+  if (headerText) headerText.textContent = display;
+  if (headerDot) {
+    headerDot.className = `w-2 h-2 rounded-full ${
+      timerState.running ? (timerState.mode === 'break' ? 'bg-amber-400 animate-ping' : 'bg-emerald-500 animate-ping') : 'bg-slate-400'
+    }`;
+  }
+  if (mainDisplay) mainDisplay.textContent = display;
+  if (stickyClock) stickyClock.textContent = display;
+
+  const task = state.tasks.find(t => t.id === timerState.taskId);
+  const subName = SUBJECT_META[timerState.subjectId]?.name || 'Focus';
+  if (stickyLabel) {
+    stickyLabel.textContent = timerState.mode === 'break' ? 'Break (Excluded from Focus)' : (task ? `${subName}: ${task.topic}` : `${subName} Focus`);
+  }
+  if (stickyToggle) stickyToggle.textContent = timerState.running ? 'Pause' : 'Resume';
+
+  if (stickyBar) {
+    const showSticky = (timerState.running || timerState.elapsedSeconds > 0) && currentView !== 'timer';
+    stickyBar.classList.toggle('hidden', !showSticky);
+  }
+}
+
+function startTimerTick() {
+  if (timerState.intervalId) clearInterval(timerState.intervalId);
+  timerState.running = true;
+  timerState.intervalId = setInterval(() => {
+    if (timerState.mode === 'break') {
+      timerState.breakSeconds++;
+    } else {
+      timerState.elapsedSeconds++;
+      if (timerState.mode === 'countdown' && timerState.elapsedSeconds >= timerState.targetMinutes * 60) {
+        pauseTimer();
+        showToast('Countdown complete! Click "Stop & Record" to log your focused minutes.', 'success');
+      }
+    }
+    updateTimerDOM();
+  }, 1000);
+  updateTimerDOM();
+  if (currentView === 'timer') renderCurrentView();
+}
+
+function pauseTimer() {
+  timerState.running = false;
+  if (timerState.intervalId) {
+    clearInterval(timerState.intervalId);
+    timerState.intervalId = null;
+  }
+  if (timerState.taskId && timerState.elapsedSeconds >= 60) {
+    const task = state.tasks.find(t => t.id === timerState.taskId);
+    if (task && task.status === 'In Progress') {
+      task.actualMinutes = Math.max(task.actualMinutes || 0, Math.floor(timerState.elapsedSeconds / 60));
+      saveState();
+    }
+  }
+  updateTimerDOM();
+  if (currentView === 'timer') renderCurrentView();
+}
+
+function toggleTimerPlayPause() {
+  if (timerState.running) pauseTimer();
+  else startTimerTick();
+}
+
+function setTimerMode(mode) {
+  pauseTimer();
+  timerState.mode = mode;
+  updateTimerDOM();
+  if (currentView === 'timer') renderCurrentView();
+}
+
+function startTaskInTimer(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  timerState.mode = 'countdown';
+  timerState.subjectId = task.subjectId;
+  timerState.taskId = task.id;
+  timerState.targetMinutes = Math.max(5, (Number(task.plannedMinutes) || 45) - (Number(task.actualMinutes) || 0));
+  timerState.elapsedSeconds = 0;
+  task.status = 'In Progress';
+  saveState();
+  startTimerTick();
+}
+
+function logActiveTimerSession() {
+  pauseTimer();
+  const focusedMins = Math.floor(timerState.elapsedSeconds / 60);
+  if (focusedMins < 1) {
+    showToast('Record at least 1 full minute of focused study before logging.', 'warning');
+    return;
+  }
+  const today = getTodayISO();
+  const task = state.tasks.find(t => t.id === timerState.taskId);
+
+  state.studyLogs.push({
+    id: `log_timer_${Date.now()}`,
+    date: today,
+    subjectId: timerState.subjectId,
+    taskId: timerState.taskId || '',
+    minutes: focusedMins,
+    questions: 0,
+    correct: 0,
+    note: task ? `Timed Focus: ${task.topic}` : `Timed ${SUBJECT_META[timerState.subjectId]?.name} Session`
+  });
+
+  if (task) {
+    task.actualMinutes = (Number(task.actualMinutes) || 0) + focusedMins;
+    if (task.actualMinutes >= task.plannedMinutes) {
+      completeTask(task.id, task.actualMinutes, task.questionsSolved, true);
+    } else {
+      task.status = 'In Progress';
+    }
+  }
+
+  timerState.elapsedSeconds = 0;
+  saveState();
+  updateTimerDOM();
+  renderCurrentView();
+  showToast(`Logged ${focusedMins} focused minutes (breaks excluded)!`, 'success');
+}
+
+function submitManualStudyLog(e) {
+  e.preventDefault();
+  const subId = document.getElementById('man-sub').value;
+  const mins = Math.max(1, Number(document.getElementById('man-mins').value) || 0);
+  const qs = Math.max(0, Number(document.getElementById('man-qs').value) || 0);
+  const corr = Math.min(qs, Math.max(0, Number(document.getElementById('man-corr').value) || 0));
+  const note = document.getElementById('man-note').value.trim();
+
+  state.studyLogs.push({
+    id: `log_man_${Date.now()}`,
+    date: getTodayISO(),
+    subjectId: subId,
+    taskId: '',
+    minutes: mins,
+    questions: qs,
+    correct: corr,
+    note: note || `Manual ${SUBJECT_META[subId]?.name} Practice`
+  });
+
+  saveState();
+  renderCurrentView();
+  showToast(`Added ${mins}m focused session to ${SUBJECT_META[subId]?.name}!`, 'success');
+}
+
+function renderTimerView() {
+  const a = getAnalytics();
+  const todaysTasks = a.todaysTasks.filter(t => t.status !== 'Completed' && t.status !== 'Skipped');
+  const todayLogs = state.studyLogs.filter(l => l.date === a.today);
+
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+            <button onclick="setTimerMode('countdown')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${timerState.mode === 'countdown' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-500'}">Countdown</button>
+            <button onclick="setTimerMode('stopwatch')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${timerState.mode === 'stopwatch' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-500'}">Stopwatch</button>
+            <button onclick="setTimerMode('break')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${timerState.mode === 'break' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500'}">☕ Break</button>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${timerState.mode === 'break' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
+            ${timerState.mode === 'break' ? 'Break excluded from study hours' : 'Counting Focused Study'}
+          </span>
+        </div>
+
+        <div class="text-center py-6 rounded-3xl bg-slate-50 dark:bg-slate-800/60">
+          <div id="timer-main-display" class="text-5xl sm:text-6xl font-extrabold tracking-tight font-mono">${formatClock(getTimerDisplaySeconds())}</div>
+          <div class="text-xs text-slate-500 mt-2">
+            Focused Buffer: <strong>${Math.floor(timerState.elapsedSeconds / 60)}m</strong> • Break Taken: <strong>${Math.floor(timerState.breakSeconds / 60)}m</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject</label>
+            <select onchange="timerState.subjectId=this.value; updateTimerDOM()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+              ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}" ${timerState.subjectId === s.id ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Linked Planner Task</label>
+            <select onchange="timerState.taskId=this.value; updateTimerDOM()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+              <option value="">-- Free Focus Session --</option>
+              ${todaysTasks.map(t => `<option value="${t.id}" ${timerState.taskId === t.id ? 'selected' : ''}>[${SUBJECT_META[t.subjectId]?.short}] ${t.topic}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        ${timerState.mode === 'countdown' ? `
+          <div class="flex flex-wrap gap-2">
+            ${[25, 45, 60, 75, 90].map(m => `
+              <button onclick="pauseTimer(); timerState.targetMinutes=${m}; timerState.elapsedSeconds=0; updateTimerDOM(); renderCurrentView()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border ${timerState.targetMinutes === m ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700'}">
+                ${m}m
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="toggleTimerPlayPause()" class="flex-1 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">
+            ${timerState.running ? '⏸ Pause' : (timerState.elapsedSeconds > 0 ? '▶ Resume' : '▶ Start Timer')}
+          </button>
+          <button onclick="logActiveTimerSession()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            ⏹ Stop & Record
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <h3 class="font-extrabold text-sm">✍️ Manual Focused Study Entry</h3>
+          <form onsubmit="submitManualStudyLog(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Subject</label>
+                <select id="man-sub" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                  ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Focused Mins</label>
+                <input type="number" id="man-mins" min="1" max="360" value="45" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Questions Solved</label>
+                <input type="number" id="man-qs" min="0" value="20" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Correct Answers</label>
+                <input type="number" id="man-corr" min="0" value="16" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+              </div>
+            </div>
+            <input type="text" id="man-note" placeholder="Topic / Mock reference (optional)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-xs font-bold">+ Log Focused Session</button>
+          </form>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <h3 class="font-extrabold text-sm">📋 Today's Focused Logs</h3>
+            <span class="text-xs font-bold text-brand-600">${a.actualMinutesToday}m Total</span>
+          </div>
+          ${todayLogs.length === 0 ? `<p class="text-xs text-slate-500">No focused study logged today yet.</p>` : todayLogs.slice().reverse().map(l => `
+            <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="truncate pr-2">
+                <span class="font-bold">${SUBJECT_META[l.subjectId]?.short}:</span> ${l.note}
+              </div>
+              <span class="font-extrabold text-emerald-600 shrink-0">+${l.minutes}m</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   4. AUTOMATIC SPACED REVISION ENGINE (DAY 1, 3, 7, 15, 30)
+   ============================================================================ */
+function scheduleSpacedRevisionsForTopic(subId, ch, sub, silent = false) {
+  const today = getTodayISO();
+  const acc = getAnalytics().subjectStats[subId]?.accuracy;
+  const intervals = (acc !== null && acc < 65) ? [1, 2, 5, 10, 21] : [1, 3, 7, 15, 30];
+
+  intervals.forEach((days, idx) => {
+    const dueDate = addDaysISO(today, days);
+    const exists = state.revisions.some(r => r.topicId === sub.id && r.intervalLabel === `Day ${days}` && !r.completed);
+    if (!exists) {
+      state.revisions.push({
+        id: `rev_${sub.id}_d${days}_${Date.now()}_${idx}`,
+        subjectId: subId,
+        chapterId: ch.id,
+        topicId: sub.id,
+        chapterTitle: `${ch.title}: ${sub.title}`,
+        intervalLabel: `Day ${days}`,
+        dueDate,
+        completed: false,
+        mistakeCount: 0,
+        priority: acc !== null && acc < 65 ? 'High' : 'Normal'
+      });
+    }
+  });
+  if (!silent) showToast(`Scheduled Day ${intervals.join(', ')} spaced revisions for "${sub.title}"!`, 'info');
+}
+
+function flagTopicForImmediateRevision(subId, ch, sub, silent = false) {
+  const today = getTodayISO();
+  const existing = state.revisions.find(r => r.topicId === sub.id && !r.completed);
+  if (existing) {
+    existing.dueDate = today;
+    existing.mistakeCount = (existing.mistakeCount || 0) + 1;
+    existing.priority = 'High';
+  } else {
+    state.revisions.push({
+      id: `rev_urgent_${sub.id}_${Date.now()}`,
+      subjectId: subId,
+      chapterId: ch.id,
+      topicId: sub.id,
+      chapterTitle: `${ch.title}: ${sub.title}`,
+      intervalLabel: 'Priority Recall',
+      dueDate: today,
+      completed: false,
+      mistakeCount: 1,
+      priority: 'High'
+    });
+  }
+  if (!silent) showToast(`Prioritised "${sub.title}" for immediate revision!`, 'warning');
+}
+
+function completeRevisionItem(revId, strongRecall = true) {
+  const rev = state.revisions.find(r => r.id === revId);
+  if (!rev) return;
+  const today = getTodayISO();
+
+  if (strongRecall) {
+    rev.completed = true;
+    rev.completedDate = today;
+    showToast(`Revision completed for "${rev.chapterTitle}"!`, 'success');
+  } else {
+    rev.mistakeCount = (rev.mistakeCount || 0) + 1;
+    rev.priority = 'High';
+    rev.dueDate = addDaysISO(today, 1);
+    rev.intervalLabel = 'Repeat Day 1';
+    showToast(`Marked weak recall — rescheduled "${rev.chapterTitle}" for tomorrow!`, 'warning');
+  }
+  saveState();
+  renderCurrentView();
+}
+
+function logRevisionMistake(revId) {
+  const rev = state.revisions.find(r => r.id === revId);
+  if (!rev) return;
+  rev.mistakeCount = (rev.mistakeCount || 0) + 1;
+  rev.priority = 'High';
+  rev.dueDate = getTodayISO();
+  saveState();
+  renderCurrentView();
+  showToast(`Recorded mistake on "${rev.chapterTitle}" — boosted to High Priority today!`, 'warning');
+}
+
+function renderRevisionView() {
+  const today = getTodayISO();
+  const filtered = state.revisions.filter(r => revisionUIState.subjectFilter === 'all' || r.subjectId === revisionUIState.subjectFilter);
+
+  const buckets = {
+    due: filtered.filter(r => !r.completed && r.dueDate === today),
+    overdue: filtered.filter(r => !r.completed && r.dueDate < today),
+    weak: filtered.filter(r => !r.completed && ((r.mistakeCount || 0) > 0 || r.priority === 'High')),
+    upcoming: filtered.filter(r => !r.completed && r.dueDate > today).sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+    completed: filtered.filter(r => r.completed).slice().reverse()
+  };
+
+  const activeList = buckets[revisionUIState.activeTab] || buckets.due;
+
+  return `
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">🔁 Automatic Spaced Revision Centre</h2>
+          <p class="text-xs text-slate-500">Auto-triggered on Day 1, 3, 7, 15 & 30 after topic completion • Accelerates on mistakes</p>
+        </div>
+        <select onchange="revisionUIState.subjectFilter=this.value; renderCurrentView()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+          <option value="all" ${revisionUIState.subjectFilter === 'all' ? 'selected' : ''}>All Subjects</option>
+          ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}" ${revisionUIState.subjectFilter === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        ${[
+          { id: 'due', label: 'Due Today', count: buckets.due.length },
+          { id: 'overdue', label: 'Overdue', count: buckets.overdue.length },
+          { id: 'weak', label: 'Weak / Mistakes', count: buckets.weak.length },
+          { id: 'upcoming', label: 'Upcoming', count: buckets.upcoming.length },
+          { id: 'completed', label: 'Completed', count: buckets.completed.length }
+        ].map(tab => `
+          <button onclick="revisionUIState.activeTab='${tab.id}'; renderCurrentView()"
+            class="p-3 rounded-2xl border text-left transition ${
+              revisionUIState.activeTab === tab.id
+                ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            }">
+            <div class="text-lg font-extrabold">${tab.count}</div>
+            <div class="text-[11px] font-semibold opacity-85">${tab.label}</div>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="space-y-3">
+        ${activeList.length === 0 ? `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-500">
+            No revision items in this bucket yet. Complete any syllabus topic to auto-schedule Day 1, 3, 7, 15 & 30 revisions.
+          </div>
+        ` : activeList.map(r => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${SUBJECT_META[r.subjectId]?.badgeClass}">${SUBJECT_META[r.subjectId]?.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800">${r.intervalLabel}</span>
+                <span class="text-[11px] text-slate-500">Due: ${formatReadableDate(r.dueDate)}</span>
+                ${(r.mistakeCount || 0) > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠️ ${r.mistakeCount} Mistake(s)</span>` : ''}
+              </div>
+              <div class="text-sm font-bold">${r.chapterTitle}</div>
+            </div>
+            ${!r.completed ? `
+              <div class="flex flex-wrap gap-2">
+                <button onclick="completeRevisionItem('${r.id}', true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Strong Recall</button>
+                <button onclick="completeRevisionItem('${r.id}', false)" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">⚠️ Forgot / Repeat</button>
+                <button onclick="logRevisionMistake('${r.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">+ Log Mistake</button>
+              </div>
+            ` : `<span class="text-xs font-bold text-emerald-600">✓ Done ${r.completedDate || ''}</span>`}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   6. SUBJECT MODULES, DAILY PLANNER, CALENDAR, REPORTS & BACKUP
+   ============================================================================ */
+function renderSubjectsView() {
+  const a = getAnalytics();
+  const sub = state.subjects[selectedSubjectTab];
+  const meta = SUBJECT_META[selectedSubjectTab];
+  const st = a.subjectStats[selectedSubjectTab];
+
+  const filteredChapters = sub.chapters.map(ch => {
+    const q = subjectUIState.searchQuery.toLowerCase().trim();
+    const matchingSubs = ch.subtopics.filter(t => {
+      const statusOk = subjectUIState.statusFilter === 'All' || t.status === subjectUIState.statusFilter;
+      const queryOk = !q || t.title.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q) || (ch.notes || '').toLowerCase().includes(q);
+      return statusOk && queryOk;
+    });
+    return { ...ch, visibleSubtopics: matchingSubs };
+  }).filter(ch => ch.visibleSubtopics.length > 0 || !subjectUIState.searchQuery);
+
+  return `
+    <div class="space-y-5">
+      <!-- Subject Selector Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        ${Object.values(SUBJECT_META).map(m => {
+          const active = m.id === selectedSubjectTab;
+          const sStat = a.subjectStats[m.id];
+          return `
+            <button onclick="selectedSubjectTab='${m.id}'; renderCurrentView()"
+              class="p-3.5 rounded-2xl border text-left transition ${
+                active
+                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+              }">
+              <div class="flex items-center justify-between">
+                <span class="text-base">${m.icon}</span>
+                <span class="text-xs font-extrabold">${sStat.pct}%</span>
+              </div>
+              <div class="text-xs font-bold mt-1">${m.name}</div>
+              <div class="text-[10px] opacity-80">${sStat.completed}/${sStat.total} Topics</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Subject Header & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold">${meta.icon} ${meta.name} Syllabus Tracker</h2>
+            <p class="text-xs text-slate-500">Completed: <strong>${st.completed}</strong> • Learning: <strong>${st.learning}</strong> • Needs Revision: <strong>${st.needsRevision}</strong> • Pending: <strong>${st.notStarted}</strong></p>
+          </div>
+          <button onclick="openAddChapterModal('${meta.id}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Add Custom Chapter</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" value="${subjectUIState.searchQuery}" oninput="subjectUIState.searchQuery=this.value; renderCurrentView()"
+            placeholder="Search chapters, subtopics, or notes..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+          <div class="flex flex-wrap gap-1.5">
+            ${['All', ...TOPIC_STATUSES].map(status => `
+              <button onclick="subjectUIState.statusFilter='${status}'; renderCurrentView()"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-bold ${
+                  subjectUIState.statusFilter === status
+                    ? 'bg-slate-900 text-white dark:bg-brand-600'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }">
+                ${status}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter Accordion Cards -->
+      <div class="space-y-3">
+        ${filteredChapters.map(ch => {
+          const cStat = getChapterStats(ch);
+          const expanded = subjectUIState.expandedChapters[ch.id] !== false;
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
+                <div onclick="subjectUIState.expandedChapters['${ch.id}']=!${expanded}; renderCurrentView()" class="cursor-pointer flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400">${expanded ? '▼' : '▶'}</span>
+                    <h3 class="text-sm font-extrabold">${ch.title}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeClass}">${ch.tierTag}</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-2 max-w-md">
+                    <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div class="h-full ${meta.barClass} rounded-full" style="width:${cStat.pct}%"></div>
+                    </div>
+                    <span class="text-xs font-bold">${cStat.completed}/${cStat.total} (${cStat.pct}%)</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="openEditChapterModal('${meta.id}', '${ch.id}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                    📝 Notes ${ch.notes ? '•' : ''}
+                  </button>
+                  <button onclick="openAddSubtopicModal('${meta.id}', '${ch.id}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                    + Topic
+                  </button>
+                </div>
+              </div>
+
+              ${ch.notes ? `<div class="px-4 py-2 bg-amber-50/70 dark:bg-amber-950/20 text-[11px] text-amber-800 dark:text-amber-300 border-t border-slate-100 dark:border-slate-800">📝 ${ch.notes}</div>` : ''}
+
+              ${expanded ? `
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${ch.visibleSubtopics.map(stItem => `
+                    <div class="p-3.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div class="flex items-center gap-2.5">
+                        <input type="checkbox" ${stItem.status === 'Completed' ? 'checked' : ''}
+                          onchange="setSubtopicStatus('${meta.id}', '${ch.id}', '${stItem.id}', this.checked ? 'Completed' : 'Not Started')"
+                          class="w-4 h-4 rounded accent-brand-600 cursor-pointer" />
+                        <span class="text-xs font-semibold ${stItem.status === 'Completed' ? 'line-through text-slate-400' : ''}">${stItem.title}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <select onchange="setSubtopicStatus('${meta.id}', '${ch.id}', '${stItem.id}', this.value)"
+                          class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800">
+                          ${TOPIC_STATUSES.map(s => `<option value="${s}" ${stItem.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                        <button onclick="scheduleSubtopicInPlanner('${meta.id}', '${ch.id}', '${stItem.id}')" title="Add to Today's Planner"
+                          class="px-2.5 py-1 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 text-[11px] font-bold">
+                          + Plan
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPlannerView() {
+  const profile = computeAdaptiveWorkloadProfile(selectedPlannerDate);
+  const allDayTasks = state.tasks.filter(t => t.date === selectedPlannerDate);
+  const visibleTasks = allDayTasks.filter(t => plannerStatusFilter === 'All' || t.status === plannerStatusFilter);
+  const completedCount = allDayTasks.filter(t => t.status === 'Completed').length;
+  const activeCount = allDayTasks.filter(t => t.status !== 'Skipped').length;
+  const completionPct = activeCount > 0 ? Math.round((completedCount / activeCount) * 100) : 0;
+
+  return `
+    <div class="space-y-5">
+      <!-- Planner Date & Workload Header -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-extrabold">✅ Daily Target & Workload Balancer</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${profile.workloadBadgeClass}">${profile.workloadStatus}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${formatReadableDate(selectedPlannerDate)} • ${profile.calibrationReason}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="date" value="${selectedPlannerDate}" onchange="selectedPlannerDate=this.value; renderCurrentView()"
+              class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+            <button onclick="generateDailyPlan('${selectedPlannerDate}')" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">
+              ⚡ Generate 360m Plan
+            </button>
+            <button onclick="openAddTaskModal('${selectedPlannerDate}')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+              + Custom Task
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Strip: Planned, Actual, Remaining, Completion -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+            <div class="text-[11px] text-slate-500">Planned Time</div>
+            <div class="text-base font-extrabold">${profile.plannedMins} / ${state.config.dailyTargetMinutes}m</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+            <div class="text-[11px] text-slate-500">Actual Focused</div>
+            <div class="text-base font-extrabold text-emerald-600">${profile.actualMins}m</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+            <div class="text-[11px] text-slate-500">Remaining Time</div>
+            <div class="text-base font-extrabold">${profile.remainingMins}m</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+            <div class="text-[11px] text-slate-500">Checklist Progress</div>
+            <div class="text-base font-extrabold text-brand-600">${completionPct}% (${completedCount}/${activeCount})</div>
+          </div>
+        </div>
+
+        ${profile.missedBacklog.length > 0 ? `
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ ${profile.missedBacklog.length} missed task(s) detected from earlier days.</span>
+            <button onclick="triageMissedBacklog('${selectedPlannerDate}')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Smart Split & Balance Backlog</button>
+          </div>
+        ` : ''}
+
+        ${profile.workloadStatus === 'Overloaded' ? `
+          <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">🚨 Daily workload exceeds 360-minute limit.</span>
+            <button onclick="normalizeOverloadedDay('${selectedPlannerDate}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Auto-Cap at 360m</button>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Status Filter Pills -->
+      <div class="flex flex-wrap gap-1.5">
+        ${['All', 'Not Started', 'In Progress', 'Completed', 'Partially Completed', 'Skipped'].map(st => `
+          <button onclick="plannerStatusFilter='${st}'; renderCurrentView()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold ${
+              plannerStatusFilter === st ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+            }">
+            ${st}
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Task Checklist -->
+      <div class="space-y-3">
+        ${visibleTasks.length === 0 ? `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
+            <p class="text-xs text-slate-500">No tasks scheduled for ${formatReadableDate(selectedPlannerDate)} under this filter.</p>
+            ${!profile.isRestDay ? `<button onclick="generateDailyPlan('${selectedPlannerDate}')" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">⚡ Generate Balanced 360m Plan</button>` : ''}
+          </div>
+        ` : visibleTasks.map(task => {
+          const meta = SUBJECT_META[task.subjectId] || SUBJECT_META.maths;
+          const isDone = task.status === 'Completed';
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 ${isDone ? 'opacity-75' : ''}">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" ${isDone ? 'checked' : ''}
+                    onchange="if(this.checked) completeTask('${task.id}');"
+                    class="mt-1 w-4 h-4 rounded accent-brand-600 cursor-pointer" />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badgeClass}">${meta.name}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800">${task.status}</span>
+                      <span class="text-[11px] text-slate-500">${task.actualMinutes || 0}/${task.plannedMinutes}m • ${task.questionTarget} Qs</span>
+                    </div>
+                    <h4 class="text-sm font-extrabold mt-1 ${isDone ? 'line-through text-slate-400' : ''}">${task.chapterTitle}: ${task.topic}</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">${task.objective}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${!isDone ? `
+                  <button onclick="startTaskInTimer('${task.id}'); navigate('timer')" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">▶ Start</button>
+                  <button onclick="completeTask('${task.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Complete</button>
+                  <button onclick="openPartialTaskModal('${task.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">◐ Partial</button>
+                  <button onclick="rescheduleTaskWorkload('${task.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↻ Reschedule</button>
+                  <button onclick="skipTask('${task.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-500">Skip</button>
+                ` : ''}
+                <button onclick="toggleTaskNote('${task.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">📝 Note</button>
+              </div>
+
+              ${openTaskNotes[task.id] || task.notes ? `
+                <input type="text" value="${task.notes || ''}" onchange="updateTaskNote('${task.id}', this.value)"
+                  placeholder="Add personal takeaway or weak formula note..."
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700" />
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCalendarView() {
+  const a = getAnalytics();
+  return `
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5">
+        <h2 class="text-lg font-extrabold">📅 5-Day Mandatory Study Cycle & Weekly Calendar</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Monday–Friday: 360m focused study/day • Saturday–Sunday: Protected Rest / Optional Catch-up</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${WEEKLY_BLUEPRINT.map((bp, idx) => {
+          const dateISO = a.weekDates[idx];
+          const loggedMins = state.studyLogs.filter(l => l.date === dateISO).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+          const isToday = dateISO === a.today;
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border ${isToday ? 'border-brand-600 ring-2 ring-brand-600/20' : 'border-slate-200 dark:border-slate-800'} p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-sm font-extrabold">${bp.name}</span>
+                  <span class="text-xs text-slate-400 ml-1.5">${dateISO}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${bp.isMandatory ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300' : 'bg-emerald-100 text-emerald-700'}">
+                  ${bp.isMandatory ? 'Mandatory 6h' : 'Rest Day'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">${bp.focus}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <span>Logged: <strong>${loggedMins}m</strong></span>
+                <button onclick="selectedPlannerDate='${dateISO}'; navigate('planner')" class="font-bold text-brand-600">View Day →</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderReportsView() {
+  const a = getAnalytics();
+  const weeklyHours = (a.weeklyActualMinutes / 60).toFixed(1);
+  let workloadClass = 'Underutilised';
+  if (a.weeklyActualMinutes >= 1500 && a.weeklyActualMinutes <= 1900) workloadClass = 'Balanced';
+  else if (a.weeklyActualMinutes > 1900) workloadClass = 'Overloaded';
+
+  const totalQs = state.studyLogs.reduce((s, l) => s + (Number(l.questions) || 0), 0);
+  const totalCorr = state.studyLogs.reduce((s, l) => s + (Number(l.correct) || 0), 0);
+  const overallAcc = totalQs > 0 ? Math.round((totalCorr / totalQs) * 100) : 0;
+
+  return `
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">📊 Weekly Performance & Workload Report</h2>
+          <p class="text-xs text-slate-500">Live telemetry from your completed tasks, timer logs, and syllabus milestones</p>
+        </div>
+        <span class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+          Weekly Load: ${workloadClass}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="text-xs text-slate-500">Weekly Study Hours</div>
+          <div class="text-xl font-extrabold mt-1">${weeklyHours}h <span class="text-xs font-normal text-slate-400">/ 30.0h</span></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="text-xs text-slate-500">Questions Practiced</div>
+          <div class="text-xl font-extrabold mt-1">${totalQs}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="text-xs text-slate-500">Recorded Accuracy</div>
+          <div class="text-xl font-extrabold mt-1">${overallAcc}%</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="text-xs text-slate-500">Chapters Completed</div>
+          <div class="text-xl font-extrabold mt-1">${a.totalCompletedChapters} / ${a.totalChapters}</div>
+        </div>
+      </div>
+
+      <!-- Daily Bar Chart (Mon - Sun) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <h3 class="font-extrabold text-sm">📈 Daily Focused Minutes (Mon–Sun)</h3>
+        <div class="grid grid-cols-7 gap-2 items-end h-44 pt-4">
+          ${WEEKLY_BLUEPRINT.map((bp, idx) => {
+            const dISO = a.weekDates[idx];
+            const mins = state.studyLogs.filter(l => l.date === dISO).reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+            const barPct = Math.min(100, Math.round((mins / 360) * 100));
+            return `
+              <div class="flex flex-col items-center h-full justify-end gap-1.5">
+                <span class="text-[10px] font-bold text-slate-500">${mins}m</span>
+                <div class="w-full max-w-[36px] bg-slate-100 dark:bg-slate-800 rounded-xl h-28 flex items-end overflow-hidden">
+                  <div class="w-full bg-brand-600 rounded-xl transition-all" style="height:${barPct}%"></div>
+                </div>
+                <span class="text-[11px] font-bold">${bp.short}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ssc-cgl-2027-backup-${getTodayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON backup downloaded!', 'success');
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed.subjects || !parsed.config) throw new Error('Invalid backup structure');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      state = loadState();
+      applyTheme();
+      closeModal();
+      renderCurrentView();
+      showToast('Backup restored successfully!', 'success');
+    } catch (err) {
+      showToast('Invalid JSON backup file.', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAllProgress() {
+  state = createInitialState();
+  saveState();
+  applyTheme();
+  closeModal();
+  renderCurrentView();
+  showToast('Reset to clean initial state.', 'info');
+}
+
+/* ============================================================================
+   6B. MOCK TEST CENTRE, DIAGNOSTIC ANALYTICS & MISTAKE NOTEBOOK (PHASE 6)
+   ============================================================================ */
+function getMockAndDiagnosticInsights() {
+  const sortedMocks = [...state.mockTests].sort((a, b) => a.date.localeCompare(b.date));
+  const totalMocks = sortedMocks.length;
+  const totalAttempted = sortedMocks.reduce((s, m) => s + (Number(m.attempted) || 0), 0);
+  const totalCorrect = sortedMocks.reduce((s, m) => s + (Number(m.correct) || 0), 0);
+  const totalIncorrect = sortedMocks.reduce((s, m) => s + (Number(m.incorrect) || 0), 0);
+  const totalUnattempted = sortedMocks.reduce((s, m) => s + (Number(m.unattempted) || 0), 0);
+  const totalTimeSecs = sortedMocks.reduce((s, m) => s + ((Number(m.timeTakenMins) || 0) * 60), 0);
+
+  const overallMockAccuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : null;
+  const overallAvgSecPerQ = totalAttempted > 0 ? Math.round(totalTimeSecs / totalAttempted) : null;
+  const avgScorePct = totalMocks > 0
+    ? Math.round(sortedMocks.reduce((s, m) => s + (m.maxScore > 0 ? (m.score / m.maxScore) * 100 : 0), 0) / totalMocks)
+    : null;
+
+  // Subject-wise mock & mistake breakdown
+  const subjectPerformance = {};
+  Object.keys(SUBJECT_META).forEach(subId => {
+    const subMocks = sortedMocks.filter(m => m.subjectId === subId);
+    const att = subMocks.reduce((s, m) => s + (Number(m.attempted) || 0), 0);
+    const corr = subMocks.reduce((s, m) => s + (Number(m.correct) || 0), 0);
+    const secs = subMocks.reduce((s, m) => s + ((Number(m.timeTakenMins) || 0) * 60), 0);
+    const subMistakes = state.mistakes.filter(mk => mk.subjectId === subId);
+    const openSubMistakes = subMistakes.filter(mk => mk.revisionStatus !== 'Mastered');
+
+    subjectPerformance[subId] = {
+      testsCount: subMocks.length,
+      attempted: att,
+      correct: corr,
+      accuracy: att > 0 ? Math.round((corr / att) * 100) : null,
+      avgSecPerQ: att > 0 ? Math.round(secs / att) : null,
+      totalMistakes: subMistakes.length,
+      openMistakes: openSubMistakes.length
+    };
+  });
+
+  // Chapter-wise performance (combining mock chapter tags, mistake counts, and subtopic completion)
+  const chapterMap = {};
+  Object.keys(SUBJECT_META).forEach(subId => {
+    (state.subjects[subId]?.chapters || []).forEach(ch => {
+      const cStat = getChapterStats(ch);
+      const chMocks = sortedMocks.filter(m => m.subjectId === subId && m.chapterTitle && m.chapterTitle.toLowerCase() === ch.title.toLowerCase());
+      const chMistakes = state.mistakes.filter(mk => mk.subjectId === subId && mk.chapterTitle.toLowerCase() === ch.title.toLowerCase());
+      const att = chMocks.reduce((s, m) => s + (Number(m.attempted) || 0), 0);
+      const corr = chMocks.reduce((s, m) => s + (Number(m.correct) || 0), 0);
+      const acc = att > 0 ? Math.round((corr / att) * 100) : null;
+
+      if (cStat.completed > 0 || cStat.needsRevision > 0 || chMocks.length > 0 || chMistakes.length > 0) {
+        chapterMap[`${subId}_${ch.id}`] = {
+          subjectId: subId,
+          chapterTitle: ch.title,
+          syllabusPct: cStat.pct,
+          needsRevisionCount: cStat.needsRevision,
+          mockAccuracy: acc,
+          mistakesCount: chMistakes.length,
+          openMistakes: chMistakes.filter(mk => mk.revisionStatus !== 'Mastered').length
+        };
+      }
+    });
+  });
+  const chapterPerfList = Object.values(chapterMap);
+
+  // Strong & Weak Subjects (derived strictly from recorded data)
+  const evaluatedSubjects = Object.keys(SUBJECT_META)
+    .map(id => ({ id, ...subjectPerformance[id] }))
+    .filter(s => s.accuracy !== null || s.totalMistakes > 0);
+
+  const strongSubjects = evaluatedSubjects
+    .filter(s => s.accuracy !== null && s.accuracy >= 80 && s.openMistakes <= 1)
+    .sort((a, b) => b.accuracy - a.accuracy);
+
+  const weakSubjects = evaluatedSubjects
+    .filter(s => (s.accuracy !== null && s.accuracy < 75) || s.openMistakes >= 2)
+    .sort((a, b) => (a.accuracy ?? 100) - (b.accuracy ?? 100));
+
+  const weakChapters = chapterPerfList
+    .filter(c => (c.mockAccuracy !== null && c.mockAccuracy < 75) || c.openMistakes >= 1 || c.needsRevisionCount >= 1)
+    .sort((a, b) => b.openMistakes - a.openMistakes || (a.mockAccuracy ?? 100) - (b.mockAccuracy ?? 100));
+
+  const slowSolvingAreas = evaluatedSubjects.filter(s => {
+    if (s.avgSecPerQ === null) return false;
+    const benchmark = s.id === 'maths' ? 65 : (s.id === 'reasoning' ? 50 : 35);
+    return s.avgSecPerQ > benchmark;
+  });
+
+  const accuracyProblems = evaluatedSubjects.filter(s => s.accuracy !== null && s.accuracy < 75);
+
+  // Repeated Mistake Types & Concepts
+  const mistakeTypeCounts = {};
+  state.mistakes.forEach(mk => {
+    const key = mk.mistakeType || 'Conceptual Gap';
+    mistakeTypeCounts[key] = (mistakeTypeCounts[key] || 0) + 1;
+  });
+  const repeatedMistakeTypes = Object.entries(mistakeTypeCounts)
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1]);
+
+  // Weekly & Monthly Score Trends
+  const weeklyMap = {};
+  const monthlyMap = {};
+  sortedMocks.forEach(m => {
+    const wk = getMondayOfWeekISO(m.date);
+    const mo = m.date.slice(0, 7); // YYYY-MM
+    const pct = m.maxScore > 0 ? Math.round((m.score / m.maxScore) * 100) : 0;
+
+    if (!weeklyMap[wk]) weeklyMap[wk] = { label: wk.slice(5), scoresPct: [], accs: [], count: 0 };
+    weeklyMap[wk].scoresPct.push(pct);
+    weeklyMap[wk].accs.push(m.accuracyPct);
+    weeklyMap[wk].count++;
+
+    if (!monthlyMap[mo]) monthlyMap[mo] = { label: mo, scoresPct: [], accs: [], count: 0 };
+    monthlyMap[mo].scoresPct.push(pct);
+    monthlyMap[mo].accs.push(m.accuracyPct);
+    monthlyMap[mo].count++;
+  });
+
+  const weeklyTrends = Object.values(weeklyMap).slice(-6).map(w => ({
+    label: w.label,
+    avgScorePct: Math.round(w.scoresPct.reduce((a, b) => a + b, 0) / w.count),
+    avgAcc: Math.round(w.accs.reduce((a, b) => a + b, 0) / w.count),
+    count: w.count
+  }));
+
+  const monthlyTrends = Object.values(monthlyMap).slice(-6).map(m => ({
+    label: m.label,
+    avgScorePct: Math.round(m.scoresPct.reduce((a, b) => a + b, 0) / m.count),
+    avgAcc: Math.round(m.accs.reduce((a, b) => a + b, 0) / m.count),
+    count: m.count
+  }));
+
+  const openMistakes = state.mistakes.filter(mk => mk.revisionStatus !== 'Mastered');
+
+  return {
+    sortedMocks,
+    totalMocks,
+    totalAttempted,
+    totalCorrect,
+    totalIncorrect,
+    totalUnattempted,
+    overallMockAccuracy,
+    overallAvgSecPerQ,
+    avgScorePct,
+    subjectPerformance,
+    chapterPerfList,
+    strongSubjects,
+    weakSubjects,
+    weakChapters,
+    slowSolvingAreas,
+    accuracyProblems,
+    repeatedMistakeTypes,
+    weeklyTrends,
+    monthlyTrends,
+    openMistakes
+  };
+}
+
+function updateMockFormLiveCalculations() {
+  const totalQ = Math.max(1, Number(document.getElementById('mock-total-q')?.value) || 0);
+  const attempted = Math.min(totalQ, Math.max(0, Number(document.getElementById('mock-att-q')?.value) || 0));
+  const correct = Math.min(attempted, Math.max(0, Number(document.getElementById('mock-corr-q')?.value) || 0));
+  const incorrectInput = document.getElementById('mock-inc-q');
+  const unattInput = document.getElementById('mock-unatt-q');
+  const scoreInput = document.getElementById('mock-score');
+  const previewEl = document.getElementById('mock-live-preview');
+
+  const incorrect = Math.max(0, attempted - correct);
+  const unattempted = Math.max(0, totalQ - attempted);
+  if (incorrectInput) incorrectInput.value = incorrect;
+  if (unattInput) unattInput.value = unattempted;
+
+  // SSC CGL standard: +2 per correct, -0.5 per incorrect
+  const autoScore = Number(((correct * 2) - (incorrect * 0.5)).toFixed(2));
+  if (scoreInput && !scoreInput.dataset.manualEdited) {
+    scoreInput.value = autoScore;
+  }
+
+  const timeMins = Math.max(1, Number(document.getElementById('mock-time-mins')?.value) || 60);
+  const accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+  const secPerQ = attempted > 0 ? Math.round((timeMins * 60) / attempted) : 0;
+
+  if (previewEl) {
+    previewEl.innerHTML = `Auto-Calculated: <strong>${accPct}% Accuracy</strong> • <strong>${secPerQ}s / Question</strong> • Max Marks: <strong>${totalQ * 2}</strong>`;
+  }
+}
+
+function submitMockTestForm(e) {
+  e.preventDefault();
+  const date = document.getElementById('mock-date').value || getTodayISO();
+  const examType = document.getElementById('mock-exam-type').value;
+  const subjectId = document.getElementById('mock-subject').value;
+  const chapterTitle = document.getElementById('mock-chapter')?.value.trim() || '';
+  const totalQ = Math.max(1, Number(document.getElementById('mock-total-q').value) || 25);
+  const attempted = Math.min(totalQ, Math.max(0, Number(document.getElementById('mock-att-q').value) || 0));
+  const correct = Math.min(attempted, Math.max(0, Number(document.getElementById('mock-corr-q').value) || 0));
+  const incorrect = Math.max(0, Number(document.getElementById('mock-inc-q').value) || (attempted - correct));
+  const unattempted = Math.max(0, Number(document.getElementById('mock-unatt-q').value) || (totalQ - attempted));
+  const timeTakenMins = Math.max(1, Number(document.getElementById('mock-time-mins').value) || 15);
+  const score = Number(document.getElementById('mock-score').value);
+  const maxScore = totalQ * 2;
+  const accuracyPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+  const avgSecPerQ = attempted > 0 ? Math.round((timeTakenMins * 60) / attempted) : 0;
+
+  state.mockTests.push({
+    id: `mock_${Date.now()}`,
+    date,
+    examType,
+    subjectId,
+    chapterTitle,
+    totalQ,
+    attempted,
+    correct,
+    incorrect,
+    unattempted,
+    timeTakenMins,
+    score,
+    maxScore,
+    accuracyPct,
+    avgSecPerQ
+  });
+
+  // Also record focused study log if sectional subject test
+  if (subjectId !== 'full') {
+    state.studyLogs.push({
+      id: `log_mock_${Date.now()}`,
+      date,
+      subjectId,
+      taskId: '',
+      minutes: timeTakenMins,
+      questions: attempted,
+      correct,
+      note: `Mock (${examType}): ${score}/${maxScore}`
+    });
+  }
+
+  saveState();
+  mockUIState.activeTab = 'overview';
+  renderCurrentView();
+  showToast(`Mock test saved! Accuracy: ${accuracyPct}% • Avg Speed: ${avgSecPerQ}s/Q`, 'success');
+}
+
+function deleteMockTest(mockId) {
+  state.mockTests = state.mockTests.filter(m => m.id !== mockId);
+  saveState();
+  renderCurrentView();
+  showToast('Mock test record deleted.', 'info');
+}
+
+function submitMistakeEntry(e) {
+  e.preventDefault();
+  const subjectId = document.getElementById('mk-sub').value;
+  const chapterTitle = document.getElementById('mk-ch').value.trim();
+  const concept = document.getElementById('mk-concept').value.trim();
+  const mistakeType = document.getElementById('mk-type').value;
+  const correctMethod = document.getElementById('mk-method').value.trim();
+  const revisionStatus = document.getElementById('mk-status').value;
+
+  const mistakeObj = {
+    id: `mk_${Date.now()}`,
+    date: getTodayISO(),
+    subjectId,
+    chapterTitle,
+    concept,
+    mistakeType,
+    correctMethod,
+    revisionStatus
+  };
+  state.mistakes.push(mistakeObj);
+
+  // Sync directly with Spaced Revision Centre so weak mistakes get prioritised
+  if (revisionStatus !== 'Mastered') {
+    state.revisions.push({
+      id: `rev_mk_${Date.now()}`,
+      subjectId,
+      chapterId: '',
+      topicId: mistakeObj.id,
+      chapterTitle: `[Mistake] ${chapterTitle}: ${concept.slice(0, 42)}`,
+      intervalLabel: 'Mistake Recall',
+      dueDate: getTodayISO(),
+      completed: false,
+      mistakeCount: 1,
+      priority: 'High'
+    });
+  }
+
+  saveState();
+  renderCurrentView();
+  showToast('Mistake logged & queued in Spaced Revision Centre!', 'warning');
+}
+
+function updateMistakeRevisionStatus(mistakeId, newStatus) {
+  const mk = state.mistakes.find(m => m.id === mistakeId);
+  if (!mk) return;
+  mk.revisionStatus = newStatus;
+  if (newStatus === 'Mastered') {
+    const linkedRev = state.revisions.find(r => r.topicId === mistakeId && !r.completed);
+    if (linkedRev) {
+      linkedRev.completed = true;
+      linkedRev.completedDate = getTodayISO();
+    }
+  }
+  saveState();
+  renderCurrentView();
+  showToast(`Mistake status updated to "${newStatus}".`, 'success');
+}
+
+function deleteMistakeEntry(mistakeId) {
+  state.mistakes = state.mistakes.filter(m => m.id !== mistakeId);
+  saveState();
+  renderCurrentView();
+}
+
+function renderMocksView() {
+  const insights = getMockAndDiagnosticInsights();
+  const today = getTodayISO();
+
+  return `
+    <div class="space-y-5">
+      <!-- Top Header & Sub-Navigation -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">🎯 Mock Test Centre & Performance Analytics</h2>
+          <p class="text-xs text-slate-500">Zero fabricated stats • Real-time accuracy, speed, trends & mistake diagnostics</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+          <button onclick="mockUIState.activeTab='overview'; renderCurrentView()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${mockUIState.activeTab === 'overview' ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-xs' : 'text-slate-500'}">
+            📊 Analytics (${insights.totalMocks})
+          </button>
+          <button onclick="mockUIState.activeTab='log'; renderCurrentView()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${mockUIState.activeTab === 'log' ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-xs' : 'text-slate-500'}">
+            ➕ Record Mock
+          </button>
+          <button onclick="mockUIState.activeTab='mistakes'; renderCurrentView()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${mockUIState.activeTab === 'mistakes' ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-xs' : 'text-slate-500'}">
+            📓 Mistake Notebook (${insights.openMistakes.length})
+          </button>
+        </div>
+      </div>
+
+      ${mockUIState.activeTab === 'log' ? `
+        <!-- RECORD NEW MOCK TEST FORM -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 max-w-3xl mx-auto space-y-4">
+          <h3 class="font-extrabold text-base">➕ Log Mock Test Performance</h3>
+          <form onsubmit="submitMockTestForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Test Date</label>
+                <input type="date" id="mock-date" value="${today}" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Examination Type</label>
+                <select id="mock-exam-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                  <option value="Tier-1 Full Mock">SSC CGL Tier-1 Full Mock (100 Q)</option>
+                  <option value="Tier-2 Paper-I Mock">SSC CGL Tier-2 Paper-I Mock</option>
+                  <option value="Sectional Mock">Sectional Subject Test (25 Q)</option>
+                  <option value="Chapter PYQ Test">Chapter-Wise PYQ Test</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Subject</label>
+                <select id="mock-subject" onchange="if(this.value==='full'){document.getElementById('mock-total-q').value=100;document.getElementById('mock-time-mins').value=60;}else{document.getElementById('mock-total-q').value=25;document.getElementById('mock-time-mins').value=15;} updateMockFormLiveCalculations();"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                  <option value="full">All 4 Subjects (Full Mock)</option>
+                  ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Chapter Focus (Optional — for chapter-wise tracking)</label>
+              <input type="text" id="mock-chapter" placeholder="e.g., Geometry, Indian Polity, Syllogism, Cloze Test" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Total Qs</label>
+                <input type="number" id="mock-total-q" min="1" max="300" value="100" oninput="updateMockFormLiveCalculations()" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Attempted</label>
+                <input type="number" id="mock-att-q" min="0" max="300" value="0" oninput="updateMockFormLiveCalculations()" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Correct</label>
+                <input type="number" id="mock-corr-q" min="0" max="300" value="0" oninput="updateMockFormLiveCalculations()" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Incorrect</label>
+                <input type="number" id="mock-inc-q" min="0" max="300" value="0" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-rose-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Unattempted</label>
+                <input type="number" id="mock-unatt-q" min="0" max="300" value="100" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Time Taken (Minutes)</label>
+                <input type="number" id="mock-time-mins" min="1" max="240" value="60" oninput="updateMockFormLiveCalculations()" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Score Obtained (+2 / -0.5 auto or custom)</label>
+                <input type="number" step="0.25" id="mock-score" value="0" oninput="this.dataset.manualEdited='true'" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-brand-600" />
+              </div>
+            </div>
+
+            <div id="mock-live-preview" class="p-3 rounded-2xl bg-brand-50 dark:bg-brand-950/30 text-xs text-brand-700 dark:text-brand-300">
+              Auto-Calculated: <strong>0% Accuracy</strong> • <strong>0s / Question</strong> • Max Marks: <strong>200</strong>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">
+              Save Mock Test & Update Analytics
+            </button>
+          </form>
+        </div>
+      ` : mockUIState.activeTab === 'mistakes' ? `
+        <!-- MISTAKE NOTEBOOK TAB -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 h-fit">
+            <h3 class="font-extrabold text-sm">✍️ Record New Mistake</h3>
+            <form onsubmit="submitMistakeEntry(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1">Subject</label>
+                  <select id="mk-sub" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                    ${Object.values(SUBJECT_META).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1">Chapter</label>
+                  <input type="text" id="mk-ch" required placeholder="e.g., Trigonometry" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Question or Concept Missed</label>
+                <input type="text" id="mk-concept" required placeholder="e.g., Maxima of a sinθ + b cosθ" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1">Mistake Type</label>
+                  <select id="mk-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                    <option value="Conceptual Gap">Conceptual Gap</option>
+                    <option value="Calculation / Silly Error">Calculation / Silly Error</option>
+                    <option value="Formula / Rule Forgotten">Formula / Rule Forgotten</option>
+                    <option value="Time Pressure / Misread">Time Pressure / Misread</option>
+                    <option value="Guesswork Negative">Guesswork Negative</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1">Revision Status</label>
+                  <select id="mk-status" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                    <option value="Needs Revision">Needs Revision</option>
+                    <option value="In Review">In Review</option>
+                    <option value="Mastered">Mastered</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Correct Method / Shortcut</label>
+                <textarea id="mk-method" rows="3" required placeholder="Write the exact rule, formula, or elimination step..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Save to Mistake Notebook</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${['all', ...Object.keys(SUBJECT_META)].map(s => `
+                  <button onclick="mockUIState.mistakeSubjectFilter='${s}'; renderCurrentView()"
+                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${mockUIState.mistakeSubjectFilter === s ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                    ${s === 'all' ? 'All Subjects' : SUBJECT_META[s].name}
+                  </button>
+                `).join('')}
+              </div>
+              <select onchange="mockUIState.mistakeStatusFilter=this.value; renderCurrentView()" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">
+                <option value="All" ${mockUIState.mistakeStatusFilter === 'All' ? 'selected' : ''}>All Statuses</option>
+                <option value="Needs Revision" ${mockUIState.mistakeStatusFilter === 'Needs Revision' ? 'selected' : ''}>Needs Revision</option>
+                <option value="In Review" ${mockUIState.mistakeStatusFilter === 'In Review' ? 'selected' : ''}>In Review</option>
+                <option value="Mastered" ${mockUIState.mistakeStatusFilter === 'Mastered' ? 'selected' : ''}>Mastered</option>
+              </select>
+            </div>
+
+            ${(() => {
+              const filteredMistakes = state.mistakes.filter(mk => {
+                const subOk = mockUIState.mistakeSubjectFilter === 'all' || mk.subjectId === mockUIState.mistakeSubjectFilter;
+                const stOk = mockUIState.mistakeStatusFilter === 'All' || mk.revisionStatus === mockUIState.mistakeStatusFilter;
+                return subOk && stOk;
+              }).slice().reverse();
+
+              if (filteredMistakes.length === 0) {
+                return `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-500">No mistakes recorded yet under this filter. Log wrong mock questions on the left to build your error-elimination bank.</div>`;
+              }
+
+              return filteredMistakes.map(mk => `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${SUBJECT_META[mk.subjectId]?.badgeClass}">${SUBJECT_META[mk.subjectId]?.name}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800">${mk.chapterTitle}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${mk.mistakeType}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <select onchange="updateMistakeRevisionStatus('${mk.id}', this.value)" class="px-2 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800">
+                        ${['Needs Revision', 'In Review', 'Mastered'].map(st => `<option value="${st}" ${mk.revisionStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <button onclick="deleteMistakeEntry('${mk.id}')" class="px-2 py-1 rounded-xl text-[11px] text-slate-400 hover:text-rose-600">✕</button>
+                    </div>
+                  </div>
+                  <div class="text-xs font-extrabold">${mk.concept}</div>
+                  <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 text-xs text-emerald-800 dark:text-emerald-300">
+                    <strong>Correct Method:</strong> ${mk.correctMethod}
+                  </div>
+                </div>
+              `).join('');
+            })()}
+          </div>
+        </div>
+      ` : `
+        <!-- PERFORMANCE ANALYTICS & DIAGNOSTICS OVERVIEW -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-xs text-slate-500">Mocks Attempted</div>
+            <div class="text-xl font-extrabold mt-1">${insights.totalMocks}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${insights.avgScorePct !== null ? `Avg Score: ${insights.avgScorePct}%` : 'No tests recorded yet'}</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-xs text-slate-500">Mock Accuracy</div>
+            <div class="text-xl font-extrabold mt-1 text-emerald-600">${insights.overallMockAccuracy !== null ? `${insights.overallMockAccuracy}%` : '—'}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${insights.totalCorrect}✓ / ${insights.totalIncorrect}✕ / ${insights.totalUnattempted} skip</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-xs text-slate-500">Avg Time / Question</div>
+            <div class="text-xl font-extrabold mt-1">${insights.overallAvgSecPerQ !== null ? `${insights.overallAvgSecPerQ}s` : '—'}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Tier-1 Target: ≤ 36s / Q</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-xs text-slate-500">Open Mistakes</div>
+            <div class="text-xl font-extrabold mt-1 text-rose-600">${insights.openMistakes.length}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${state.mistakes.length} total logged</div>
+          </div>
+        </div>
+
+        <!-- DIAGNOSTIC ENGINE: STRONG/WEAK SUBJECTS, CHAPTERS, SPEED & ACCURACY BOTTLENECKS -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <h3 class="font-extrabold text-sm">🧠 Automated Performance Diagnostics</h3>
+          ${insights.totalMocks === 0 && state.mistakes.length === 0 ? `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span>No mock scores or mistakes recorded yet. Log your first mock test or mistake entry to unlock automated weakness & speed diagnostics.</span>
+              <button onclick="mockUIState.activeTab='log'; renderCurrentView()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0">➕ Log First Mock</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900">
+                <div class="font-extrabold text-emerald-700 dark:text-emerald-300">💪 Strong Subjects</div>
+                <div class="mt-1 text-slate-700 dark:text-slate-300">
+                  ${insights.strongSubjects.length > 0 ? insights.strongSubjects.map(s => `${SUBJECT_META[s.id].name} (${s.accuracy}%)`).join(', ') : 'None ≥ 80% accuracy yet'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900">
+                <div class="font-extrabold text-rose-700 dark:text-rose-300">⚠️ Weak Subjects</div>
+                <div class="mt-1 text-slate-700 dark:text-slate-300">
+                  ${insights.weakSubjects.length > 0 ? insights.weakSubjects.map(s => `${SUBJECT_META[s.id].name}${s.accuracy !== null ? ` (${s.accuracy}%)` : ''}`).join(', ') : 'No critical subject drop detected'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900">
+                <div class="font-extrabold text-amber-800 dark:text-amber-300">⏱️ Slow-Solving Areas</div>
+                <div class="mt-1 text-slate-700 dark:text-slate-300">
+                  ${insights.slowSolvingAreas.length > 0 ? insights.slowSolvingAreas.map(s => `${SUBJECT_META[s.id].name} (${s.avgSecPerQ}s/Q)`).join(', ') : 'Solving pace within target'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                <div class="font-extrabold">📉 Weak Chapters</div>
+                <div class="mt-1 text-slate-600 dark:text-slate-300">
+                  ${insights.weakChapters.length > 0 ? insights.weakChapters.slice(0, 4).map(c => `${c.chapterTitle} (${c.openMistakes} err)`).join(', ') : 'No weak chapters flagged'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                <div class="font-extrabold">🔁 Repeated Mistakes</div>
+                <div class="mt-1 text-slate-600 dark:text-slate-300">
+                  ${insights.repeatedMistakeTypes.length > 0 ? insights.repeatedMistakeTypes.map(([t, c]) => `${t} (${c}x)`).join(', ') : 'No repeated error pattern yet'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                <div class="font-extrabold">🎯 Accuracy Bottlenecks</div>
+                <div class="mt-1 text-slate-600 dark:text-slate-300">
+                  ${insights.accuracyProblems.length > 0 ? insights.accuracyProblems.map(s => `${SUBJECT_META[s.id].name} (<75%)`).join(', ') : 'Accuracy healthy across tested subjects'}
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+
+        <!-- WEEKLY & MONTHLY SCORE IMPROVEMENT CHARTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">📈 Weekly Score & Accuracy Trend</h3>
+            ${insights.weeklyTrends.length === 0 ? `<p class="text-xs text-slate-500 py-8 text-center">Record mock tests to visualize weekly score progression.</p>` : `
+              <div class="grid grid-cols-${Math.min(6, Math.max(1, insights.weeklyTrends.length))} gap-3 items-end h-40 pt-4">
+                ${insights.weeklyTrends.map(w => `
+                  <div class="flex flex-col items-center h-full justify-end gap-1">
+                    <span class="text-[10px] font-bold text-brand-600">${w.avgScorePct}%</span>
+                    <div class="w-full max-w-[38px] bg-slate-100 dark:bg-slate-800 rounded-xl h-24 flex items-end overflow-hidden">
+                      <div class="w-full bg-brand-600 rounded-xl" style="height:${Math.min(100, Math.max(8, w.avgScorePct))}%"></div>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-500">${w.label}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">🗓️ Monthly Score & Accuracy Trend</h3>
+            ${insights.monthlyTrends.length === 0 ? `<p class="text-xs text-slate-500 py-8 text-center">Record mock tests across months to track long-term growth.</p>` : `
+              <div class="grid grid-cols-${Math.min(6, Math.max(1, insights.monthlyTrends.length))} gap-3 items-end h-40 pt-4">
+                ${insights.monthlyTrends.map(m => `
+                  <div class="flex flex-col items-center h-full justify-end gap-1">
+                    <span class="text-[10px] font-bold text-emerald-600">${m.avgScorePct}%</span>
+                    <div class="w-full max-w-[38px] bg-slate-100 dark:bg-slate-800 rounded-xl h-24 flex items-end overflow-hidden">
+                      <div class="w-full bg-emerald-600 rounded-xl" style="height:${Math.min(100, Math.max(8, m.avgScorePct))}%"></div>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-500">${m.label}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- SUBJECT-WISE MOCK BREAKDOWN & HISTORY TABLE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">📚 Subject-Wise Test Breakdown</h3>
+            ${Object.values(SUBJECT_META).map(m => {
+              const sp = insights.subjectPerformance[m.id];
+              return `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-extrabold">${m.icon} ${m.name}</div>
+                    <div class="text-[11px] text-slate-500">${sp.testsCount} sectional mocks • ${sp.openMistakes} open mistakes</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-extrabold">${sp.accuracy !== null ? `${sp.accuracy}% acc` : '—'}</div>
+                    <div class="text-[11px] text-slate-500">${sp.avgSecPerQ !== null ? `${sp.avgSecPerQ}s/Q` : 'No speed data'}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm">📜 Recorded Mock Tests</h3>
+              <button onclick="mockUIState.activeTab='log'; renderCurrentView()" class="text-xs font-bold text-brand-600">+ Add Test</button>
+            </div>
+            ${insights.sortedMocks.length === 0 ? `<p class="text-xs text-slate-500 py-6 text-center">No mock test records yet.</p>` : `
+              <div class="space-y-2.5 max-h-80 overflow-y-auto">
+                ${insights.sortedMocks.slice().reverse().map(m => `
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div class="font-extrabold">${m.examType} ${m.subjectId !== 'full' ? `(${SUBJECT_META[m.subjectId]?.name})` : ''}</div>
+                      <div class="text-[11px] text-slate-500">${formatReadableDate(m.date)} • ${m.correct}✓ ${m.incorrect}✕ ${m.unattempted} skip • ${m.avgSecPerQ}s/Q</div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <div class="text-right">
+                        <div class="font-extrabold text-brand-600">${m.score}/${m.maxScore}</div>
+                        <div class="text-[11px] font-semibold text-emerald-600">${m.accuracyPct}% acc</div>
+                      </div>
+                      <button onclick="deleteMockTest('${m.id}')" class="text-slate-400 hover:text-rose-600">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* ============================================================================
+   7. BOOTSTRAP
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  renderNav();
+  renderCurrentView();
+  updateTimerDOM();
+  updateSyncIndicatorUI();
+  if (typeof window.initCloudSyncEngine === 'function') {
+    window.initCloudSyncEngine();
+  }
+});
+</script>
+</body>
+</html>
